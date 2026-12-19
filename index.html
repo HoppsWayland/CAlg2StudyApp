@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C. Algebra 2 Study Practice</title>
+<meta name="claude:search" content="A study tool for Algebra 2 midyear exam review, with a tab for each unit and a list of problem types. Students pick a problem type and get a new randomly generated problem each time, type their answers, check them, and open step-by-step hints or a worked solution. The polynomials unit covers end behavior, intercepts and graph matching, writing equations from graphs, factoring, solving and polynomial inequalities. Like an online practice set or homework generator.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eee8dc,#14171c);--ink:light-dark(#2a2a28,#ebe7de);--muted:light-dark(#6f6a60,#a9a59c);
+--band:light-dark(#34506e,#253a52);--bandink:#ffffff;--accent:light-dark(#c8662b,#ec8c4f);
+--panel:light-dark(#e8e1d3,#1c2027);--card:light-dark(#f8f4ea,#1e232b);--line:light-dark(#dcd4c4,#303744);
+--good:light-dark(#2d7447,#6fcf97);--goodbg:light-dark(#e2ecdb,#18301f);--bad:light-dark(#ad3a20,#ff9278);--badbg:light-dark(#f5e1d6,#3a1d16);
+--grid:light-dark(#ddd5c6,#2c3340);--sel:light-dark(#34506e,#9db7d6);--selbg:light-dark(#e1e4e3,#243246)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.band{background:var(--band);color:var(--bandink)}
+.band .in{max-width:1240px;margin:0 auto;padding:28px 20px 0}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:4px 0 22px}
+.lede{margin:0 0 22px;opacity:.9;max-width:62ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:transparent;color:var(--bandink);padding:10px 16px 12px;border-radius:12px 12px 0 0;min-height:44px;text-align:left;line-height:1.2;opacity:.85}
+.tabs button b{display:block;font-size:13px;font-weight:400;opacity:.85}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs button:hover{opacity:1}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 40px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;align-items:start}
+.types{display:flex;flex-direction:column;gap:6px;position:sticky;top:16px}
+.types h3{font-size:13.5px;color:var(--muted);font-weight:700}
+.ty{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;background:transparent;border:1px solid transparent;border-radius:12px;padding:10px 12px;min-height:44px}
+.ty:hover{background:var(--panel)}
+.ty[aria-current=true]{background:var(--selbg);border-color:var(--sel)}
+.ty .n{font-weight:700;line-height:1.25}
+.ty .s{grid-column:1;font-size:13.5px;color:var(--muted);line-height:1.3}
+.ty .w{grid-column:1;display:flex;align-items:center;gap:8px;margin-top:5px}
+.ty .bar{flex:1;height:7px;border-radius:9px;background:var(--line);overflow:hidden;max-width:150px}
+.ty .bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.ty .pc{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.ty.mix{border-color:var(--accent)}
+.ty.mix[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ty.mix[aria-current=true] .s,.ty.mix[aria-current=true] .c{color:#fff;opacity:.92}
+.grp{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.grp h3{margin:0 0 2px 12px}
+.gn{margin:-2px 12px 4px;font-size:13px;color:var(--muted);line-height:1.35}
+.kick{margin:0 0 2px!important;font-size:13px!important;font-weight:700;color:var(--accent)!important}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--panel);color:var(--muted)}
+.pill.big{background:var(--accent);color:#fff}
+.ty .c{grid-row:1/3;grid-column:2;align-self:center;font-size:13px;color:var(--good);font-weight:700;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px clamp(16px,3vw,32px) 28px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+.head h2{margin:0;font-size:26px;line-height:1.15}
+.head p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:700}
+.btn:hover:not(:disabled){border-color:var(--sel)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.prompt{font-size:18px}
+.prompt .katex-display{margin:.6em 0 .4em;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.prompt .katex-display>.katex{font-size:1.3em}
+.gwrap{max-width:430px;margin:8px 0 6px}
+svg.graph{width:100%;height:auto;display:block}
+.gg{stroke:var(--grid);stroke-width:1}
+.ga{stroke:var(--ink);stroke-width:1.4}
+.gl{fill:var(--muted);font-size:10px;font-family:inherit}
+.gc{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
+.gm{fill:var(--ink)}
+.gd{fill:var(--ink)}
+.gt{fill:var(--ink);font-size:13px;font-weight:700;font-family:inherit;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.parts{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.part{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 16px;align-items:start}
+.part>.lab{padding-top:10px;font-weight:700}
+.part>.lab small{display:block;font-weight:400;color:var(--muted);font-size:13.5px}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl input{width:100%;max-width:420px;font-size:18px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+.ctl input.ok{border-color:var(--good)}.ctl input.bad{border-color:var(--bad)}
+.pv{font-size:15px;color:var(--muted);min-height:1.4em}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.keys button{min-width:48px;min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:17px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-width:84px;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 14px;font-size:17px}
+.seg button[aria-pressed=true]{border-color:var(--sel);background:var(--selbg);color:var(--sel);font-weight:700}
+.gopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px}
+.gopts button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 6px 4px;position:relative;text-align:left}
+.gopts button b{position:absolute;top:6px;left:9px;font-size:15px;background:var(--card);padding:0 5px;border-radius:5px;z-index:1}
+.gopts button[aria-pressed=true]{border-color:var(--sel);background:var(--selbg)}
+.fb{font-size:15.5px;border-radius:8px;padding:6px 10px;display:none}
+.fb.ok{display:block;color:var(--good);background:var(--goodbg)}
+.fb.bad{display:block;color:var(--bad);background:var(--badbg)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.acts .note{font-size:13.5px;color:var(--muted)}
+.box{margin-top:16px;border-radius:12px;padding:12px 16px;border:1px solid var(--line)}
+.box h4{margin:0 0 6px;font-size:15px}
+.hints ol{margin:0;padding-left:1.3em}.hints li{margin:4px 0}
+.result{margin-top:16px;font-weight:700;font-size:18px;border-radius:12px;padding:12px 16px;display:none;align-items:center;gap:14px;flex-wrap:wrap}
+.result.ok{display:flex;background:var(--goodbg);color:var(--good)}
+.result.bad{display:flex;background:var(--badbg);color:var(--bad)}
+.sol{background:var(--panel)}
+.sol p{margin:6px 0}.sol ol{margin:6px 0;padding-left:1.3em}.sol .small{font-size:14px;color:var(--muted)}
+.sol svg.graph{max-width:380px;margin-top:6px}
+.signs{display:flex;align-items:center;gap:0;margin:8px 0;flex-wrap:wrap}
+.signs .sg{min-width:54px;text-align:center;font-weight:700;padding:4px 0;border-bottom:3px solid}
+.signs .pos{color:var(--good)}.signs .neg{color:var(--bad)}
+.signs .sz{padding:0 6px;font-size:15px}
+details.how{margin-top:20px;font-size:15px;color:var(--muted)}
+details.how summary{cursor:pointer;min-height:32px}
+details.how table{border-collapse:collapse}details.how td{padding:3px 14px 3px 0}
+details.how code{font-size:15px;color:var(--ink);background:var(--panel);padding:1px 6px;border-radius:5px}
+.soon{max-width:720px}
+.soon h2{font-size:28px;margin:0 0 6px}
+.soon ul{columns:2;column-gap:28px;padding-left:1.2em}
+.soon li{margin:4px 0;break-inside:avoid}
+.tag{display:inline-block;background:var(--accent);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.foot{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:860px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ .types{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+ .types h3,.gn{display:none}
+ .grp{display:contents}
+ .ty{flex:none;width:210px;border-color:var(--line);scroll-snap-align:start}
+ .part{grid-template-columns:minmax(0,1fr)}.part>.lab{padding-top:0}
+ .soon ul{columns:1}
+}
+@media(prefers-reduced-motion:no-preference){.result.ok{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.4}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>C. Algebra 2 Study Practice</h1>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Units"></nav>
+</div></header>
+<main id="main"><p>Loading…</p></main>
+<footer class="foot">© Wayland High School · Made by Mr. Hopps and Claude</footer>
+<script src="katex/katex.min.js" defer></script>
+<script>
+/* ===== Polynomial practice: math core, parsing, checking, generators ===== */
+
+/* ---------- random (seeded so a problem can be rebuilt) ---------- */
+let RNG = Math.random;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R = {
+  r: () => RNG(),
+  int: (a, b) => a + Math.floor(RNG() * (b - a + 1)),
+  pick: a => a[Math.floor(RNG() * a.length)],
+  shuffle: a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(RNG() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  nz: (a, b) => { let v; do v = R.int(a, b); while (!v); return v; }
+};
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; }
+
+/* ---------- exact fractions ---------- */
+class Q {
+  constructor(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; this.n = n / g; this.d = d / g; }
+  static of(x) { return x instanceof Q ? x : new Q(x, 1); }
+  add(o) { o = Q.of(o); return new Q(this.n * o.d + o.n * this.d, this.d * o.d); }
+  sub(o) { return this.add(Q.of(o).neg()); }
+  mul(o) { o = Q.of(o); return new Q(this.n * o.n, this.d * o.d); }
+  div(o) { o = Q.of(o); return new Q(this.n * o.d, this.d * o.n); }
+  neg() { return new Q(-this.n, this.d); }
+  abs() { return new Q(Math.abs(this.n), this.d); }
+  get v() { return this.n / this.d; }
+  isZero() { return this.n === 0; }
+  sign() { return Math.sign(this.n); }
+  eq(o) { o = Q.of(o); return this.n === o.n && this.d === o.d; }
+  tex() { return this.d === 1 ? String(this.n) : (this.n < 0 ? '-' : '') + '\\frac{' + Math.abs(this.n) + '}{' + this.d + '}'; }
+  txt() { return this.d === 1 ? String(this.n) : this.n + '/' + this.d; }
+}
+
+/* ---------- polynomials: arrays of Q, index = power ---------- */
+const P = {
+  trim(p) { p = p.slice(); while (p.length > 1 && p[p.length - 1].isZero()) p.pop(); return p; },
+  add(a, b) { const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) r.push((a[i] || new Q(0)).add(b[i] || new Q(0))); return P.trim(r); },
+  mul(a, b) { const r = Array.from({ length: a.length + b.length - 1 }, () => new Q(0)); a.forEach((x, i) => b.forEach((y, j) => { r[i + j] = r[i + j].add(x.mul(y)); })); return P.trim(r); },
+  pow(a, m) { let r = [new Q(1)]; for (let i = 0; i < m; i++) r = P.mul(r, a); return r; },
+  ev(a, x) { let s = 0; for (let i = a.length - 1; i >= 0; i--) s = s * x + a[i].v; return s; },
+  deg(a) { return a.length - 1; }
+};
+
+/* ---------- TeX helpers ---------- */
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+const M = t => `<span class="m">${esc(t)}</span>`;
+const MD = t => `<span class="m d">${esc(t)}</span>`;
+function termTex(c, k, first) {
+  const ab = c.abs();
+  const body = k === 0 ? ab.tex() : (ab.eq(1) ? '' : ab.tex()) + (k === 1 ? 'x' : 'x^{' + k + '}');
+  return first ? (c.sign() < 0 ? '-' : '') + body : (c.sign() < 0 ? ' - ' : ' + ') + body;
+}
+function polyTex(p, order) {
+  order = order || [...p.keys()].reverse();
+  let out = '', first = true;
+  for (const k of order) { const c = p[k]; if (!c || c.isZero()) continue; out += termTex(c, k, first); first = false; }
+  return out || '0';
+}
+function termTxt(c, k, first) {
+  const ab = c.abs();
+  const body = k === 0 ? ab.txt() : (ab.eq(1) ? '' : ab.txt()) + (k === 1 ? 'x' : 'x^' + k);
+  return first ? (c.sign() < 0 ? '-' : '') + body : (c.sign() < 0 ? ' - ' : ' + ') + body;
+}
+function polyTxt(p) { let out = '', first = true; for (let k = p.length - 1; k >= 0; k--) { if (p[k].isZero()) continue; out += termTxt(p[k], k, first); first = false; } return out || '0'; }
+
+/* linear factor p·x + q (rev: written q + p·x, e.g. (3 − x)) */
+function lin(p, q, rev = false) {
+  const co = p === 1 ? '' : p === -1 ? '-' : String(p);
+  let tex, txt;
+  if (q === 0) { tex = txt = co + 'x'; }
+  else if (!rev) { tex = '(' + co + 'x ' + (q < 0 ? '- ' + -q : '+ ' + q) + ')'; txt = '(' + co + 'x' + (q < 0 ? '-' + -q : '+' + q) + ')'; }
+  else { const ac = Math.abs(p) === 1 ? '' : Math.abs(p); tex = '(' + q + ' ' + (p < 0 ? '- ' : '+ ') + ac + 'x)'; txt = '(' + q + (p < 0 ? '-' : '+') + ac + 'x)'; }
+  return { poly: [new Q(q), new Q(p)], tex, txt, bare: q === 0, p, q, roots: [new Q(-q, p)] };
+}
+/* quadratic factor (x − r1)(x − r2) written expanded */
+function quadF(r1, r2) {
+  const poly = P.mul([new Q(-r1), new Q(1)], [new Q(-r2), new Q(1)]);
+  return { poly, tex: '(' + polyTex(poly) + ')', txt: '(' + polyTxt(poly) + ')', bare: false, p: 1, quad: true, roots: [new Q(r1), new Q(r2)] };
+}
+/* factored polynomial {a, fs:[{f, m}]} */
+function Fx(a, fs) { return { a: Q.of(a), fs }; }
+function Fexpand(F) { let r = [F.a]; for (const { f, m } of F.fs) r = P.mul(r, P.pow(f.poly, m)); return r; }
+function Fparts(F, key) {
+  return F.fs.map(({ f, m }) => {
+    const s = f[key];
+    if (m === 1) return s;
+    if (f.bare && f.p === 1) return key === 'tex' ? 'x^{' + m + '}' : 'x^' + m;
+    if (f.bare) return key === 'tex' ? '(' + s + ')^{' + m + '}' : '(' + s + ')^' + m;
+    return key === 'tex' ? s + '^{' + m + '}' : s + '^' + m;
+  });
+}
+function Ftex(F) {
+  const a = F.a, parts = Fparts(F, 'tex');
+  let pre = a.eq(1) ? '' : a.eq(-1) ? '-' : a.tex();
+  return pre + parts.join('');
+}
+function Ftxt(F) { const a = F.a; const pre = a.eq(1) ? '' : a.eq(-1) ? '-' : a.txt(); return pre + Fparts(F, 'txt').join(''); }
+function Froots(F) { const out = []; for (const { f, m } of F.fs) for (const r of f.roots) out.push({ r, m }); return out; }
+function Ffn(F) { const p = Fexpand(F); return x => P.ev(p, x); }
+function distinctRootVals(F) { const s = []; for (const { r } of Froots(F)) if (!s.some(v => v.eq(r))) s.push(r); return s.sort((a, b) => a.v - b.v); }
+
+/* ---------- graphs ---------- */
+const W = { x0: -6, x1: 6, y0: -10, y1: 10 };
+function curveFits(fn, rootVals) {
+  if (Math.abs(fn(W.x0)) <= 10.5 || Math.abs(fn(W.x1)) <= 10.5) return false;
+  let inside = false, pieces = 0;
+  for (let i = 0; i <= 1200; i++) { const x = W.x0 + (W.x1 - W.x0) * i / 1200; const inn = Math.abs(fn(x)) <= W.y1; if (inn && !inside) pieces++; inside = inn; }
+  if (pieces !== 1) return false;
+  const rs = [...new Set(rootVals)].sort((a, b) => a - b);
+  for (let i = 0; i + 1 < rs.length; i++) {
+    let mx = 0; for (let t = 1; t < 60; t++) mx = Math.max(mx, Math.abs(fn(rs[i] + (rs[i + 1] - rs[i]) * t / 60)));
+    if (mx < 1.5 || mx > 9.3) return false;
+  }
+  return true;
+}
+const A_MAGS = [[1, 1], [1, 2], [1, 3], [1, 4], [1, 6], [2, 1], [1, 8], [3, 1], [1, 5], [1, 10], [1, 12], [1, 16], [1, 20], [1, 24]];
+function rootsFn(roots, a) { return x => roots.reduce((s, { r, m }) => s * Math.pow(x - r, m), a.v); }
+function fitA(roots, sign, filter) {
+  for (const [n, d] of A_MAGS) {
+    const a = new Q(sign * n, d);
+    if (filter && !filter(a)) continue;
+    if (curveFits(rootsFn(roots, a), roots.map(o => o.r))) return a;
+  }
+  return null;
+}
+function genShape({ minDeg = 2, maxDeg = 5, triple = true, avoidZero = false, aFilter, extra } = {}) {
+  for (let t = 0; t < 2000; t++) {
+    const deg = R.int(minDeg, maxDeg), ms = []; let left = deg;
+    while (left > 0) { let m = 1; const u = R.r(); if (u < 0.28 && left >= 2) m = 2; else if (u < 0.36 && left >= 3 && triple) m = 3; ms.push(m); left -= m; }
+    if (ms.length < 2) continue;
+    const pool = R.shuffle([-4, -3, -2, -1, 0, 1, 2, 3, 4].filter(v => !(avoidZero && v === 0)));
+    const roots = ms.map((m, i) => ({ r: pool[i], m })).sort((u, v) => u.r - v.r);
+    if (roots.some((o, i) => i && o.r - roots[i - 1].r < 1)) continue;
+    const a = fitA(roots, R.pick([1, -1]), aFilter);
+    if (!a) continue;
+    if (extra && !extra(roots, a)) continue;
+    return { roots, a };
+  }
+  throw new Error('shape');
+}
+function shapeF(roots, a) { return Fx(a, roots.map(({ r, m }) => ({ f: lin(1, -r), m }))); }
+
+let SVGN = 0;
+function fmtNum(v) { return (v < 0 ? '−' : '') + Math.abs(v); }
+function graphSVG(fn, { dots = [], labels = [], small = false } = {}) {
+  const id = 'ah' + (++SVGN), sx = 30, sy = 15, Wd = 360, Ht = 300;
+  const X = x => (x - W.x0) * sx, Y = y => (W.y1 - y) * sy;
+  let g = '';
+  for (let x = W.x0; x <= W.x1; x++) g += `<line class="gg" x1="${X(x)}" y1="0" x2="${X(x)}" y2="${Ht}"/>`;
+  for (let y = W.y0; y <= W.y1; y++) g += `<line class="gg" x1="0" y1="${Y(y)}" x2="${Wd}" y2="${Y(y)}"/>`;
+  g += `<line class="ga" x1="0" y1="${Y(0)}" x2="${Wd}" y2="${Y(0)}"/><line class="ga" x1="${X(0)}" y1="0" x2="${X(0)}" y2="${Ht}"/>`;
+  for (const x of [-4, -2, 2, 4]) g += `<text class="gl" x="${X(x)}" y="${Y(0) + 13}" text-anchor="middle">${fmtNum(x)}</text>`;
+  for (const y of [-8, -6, -4, -2, 2, 4, 6, 8]) g += `<text class="gl" x="${X(0) - 4}" y="${Y(y) + 3.5}" text-anchor="end">${fmtNum(y)}</text>`;
+  const N = 1500, pts = [];
+  let prev = null;
+  for (let i = 0; i <= N; i++) {
+    const x = W.x0 + (W.x1 - W.x0) * i / N, y = fn(x), inn = Math.abs(y) <= W.y1;
+    if (inn) {
+      if (!pts.length && prev) { const yb = prev.y > 0 ? W.y1 : W.y0, xb = prev.x + (x - prev.x) * (yb - prev.y) / (y - prev.y); pts.push([xb, yb]); }
+      pts.push([x, y]);
+    } else if (pts.length && prev && Math.abs(prev.y) <= W.y1) { const yb = y > 0 ? W.y1 : W.y0, xb = prev.x + (x - prev.x) * (yb - prev.y) / (y - prev.y); pts.push([xb, yb]); break; }
+    prev = { x, y };
+  }
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+  g += `<path class="gc" d="${d}" marker-start="url(#${id})" marker-end="url(#${id})"/>`;
+  for (const [x, y] of dots) g += `<circle class="gd" cx="${X(x)}" cy="${Y(y)}" r="4"/>`;
+  for (const [x, y, t] of labels) g += `<text class="gt" x="${X(x) + 8}" y="${Y(y) + (y >= 0 ? -7 : 16)}">${t}</text>`;
+  return `<svg class="graph${small ? ' sm' : ''}" viewBox="-2 -2 ${Wd + 4} ${Ht + 4}" role="img" aria-label="graph of a polynomial"><defs><marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="gm" d="M0,0 L10,5 L0,10 z"/></marker></defs>${g}</svg>`;
+}
+
+/* ---------- parsing student input ---------- */
+function clean(s) {
+  return String(s).replace(/[−–—]/g, '-').replace(/[×·∙]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/⁵/g, '^5').replace(/⁶/g, '^6').replace(/\*\*/g, '^').replace(/X/g, 'x');
+}
+function parseNum(s) {
+  s = clean(s).replace(/\s+/g, '').replace(/^x=/, '');
+  if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return parseFloat(s);
+  const m = s.match(/^([+-]?)\(?([+-]?(?:\d+\.?\d*|\.\d+))\)?\/\(?([+-]?(?:\d+\.?\d*|\.\d+))\)?$/);
+  if (m) { const v = parseFloat(m[2]) / parseFloat(m[3]); return m[1] === '-' ? -v : v; }
+  return NaN;
+}
+function tokenize(s) {
+  s = clean(s).replace(/\[|\{/g, '(').replace(/\]|\}/g, ')');
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[0-9.]/.test(c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if ((t.match(/\./g) || []).length > 1 || t === '.') throw `"${t}" isn't a number I can read.`; toks.push({ t: 'n', v: parseFloat(t) }); i = j; continue; }
+    if (c === 'x') { toks.push({ t: 'x' }); i++; continue; }
+    if ('+-*/^()'.includes(c)) { toks.push({ t: c }); i++; continue; }
+    throw `I don't understand "${c}". Use x, numbers, + − * / ^ and parentheses.`;
+  }
+  return toks;
+}
+function parseExpr(s) {
+  const toks = tokenize(s); let k = 0;
+  if (!toks.length) throw 'Type an answer first.';
+  const peek = () => toks[k], eat = t => (toks[k] && toks[k].t === t ? (k++, true) : false);
+  function expr() { let n = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const op = toks[k++].t; n = { t: op, a: n, b: term() }; } return n; }
+  function term() {
+    let n = unary();
+    for (;;) {
+      const p = peek(); if (!p) break;
+      if (p.t === '*' || p.t === '/') { k++; n = { t: p.t, a: n, b: unary() }; }
+      else if (p.t === 'n' || p.t === 'x' || p.t === '(') n = { t: '*', a: n, b: power(), imp: true };
+      else break;
+    }
+    return n;
+  }
+  function unary() { if (eat('-')) return { t: 'neg', a: unary() }; if (eat('+')) return unary(); return power(); }
+  function power() { const b = atom(); if (eat('^')) return { t: '^', a: b, b: expo() }; return b; }
+  function expo() { if (eat('-')) return { t: 'neg', a: expo() }; return atom(); }
+  function atom() {
+    const p = toks[k];
+    if (!p) throw 'Your answer seems to stop in the middle.';
+    if (p.t === 'n') { k++; return { t: 'n', v: p.v }; }
+    if (p.t === 'x') { k++; return { t: 'x' }; }
+    if (p.t === '(') { k++; const e = expr(); if (!eat(')')) throw 'A closing parenthesis ) is missing.'; return { t: 'paren', a: e }; }
+    if (p.t === ')') throw 'There is an extra closing parenthesis ).';
+    throw `Something is missing before "${p.t}".`;
+  }
+  const n = expr();
+  if (k < toks.length) throw toks[k].t === ')' ? 'There is an extra closing parenthesis ).' : `Something is off near "${toks[k].t}".`;
+  return n;
+}
+function evalN(n, x) {
+  switch (n.t) {
+    case 'n': return n.v; case 'x': return x; case 'paren': return evalN(n.a, x);
+    case '+': return evalN(n.a, x) + evalN(n.b, x); case '-': return evalN(n.a, x) - evalN(n.b, x);
+    case '*': return evalN(n.a, x) * evalN(n.b, x); case '/': return evalN(n.a, x) / evalN(n.b, x);
+    case '^': return Math.pow(evalN(n.a, x), evalN(n.b, x)); case 'neg': return -evalN(n.a, x);
+  }
+}
+function hasX(n) { return n.t === 'x' || (n.a && hasX(n.a)) || (n.b && hasX(n.b)) || false; }
+/* float polynomial from AST, or null */
+function toPoly(n) {
+  const add = (a, b) => { const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) r.push((a[i] || 0) + (b[i] || 0)); return r; };
+  const mul = (a, b) => { const r = new Array(a.length + b.length - 1).fill(0); a.forEach((u, i) => b.forEach((v, j) => { r[i + j] += u * v; })); return r; };
+  function go(n) {
+    switch (n.t) {
+      case 'n': return [n.v]; case 'x': return [0, 1]; case 'paren': return go(n.a);
+      case '+': { const a = go(n.a), b = go(n.b); return a && b && add(a, b); }
+      case '-': { const a = go(n.a), b = go(n.b); return a && b && add(a, b.map(v => -v)); }
+      case 'neg': { const a = go(n.a); return a && a.map(v => -v); }
+      case '*': { const a = go(n.a), b = go(n.b); return a && b && mul(a, b); }
+      case '/': { if (hasX(n.b)) return null; const a = go(n.a), c = evalN(n.b, 0); return a && c ? a.map(v => v / c) : null; }
+      case '^': { if (hasX(n.b)) return null; const e = evalN(n.b, 0); if (!Number.isInteger(e) || e < 0 || e > 14) return null; const a = go(n.a); if (!a) return null; let r = [1]; for (let i = 0; i < e; i++) r = mul(r, a); return r; }
+    }
+  }
+  const r = go(n); if (!r) return null;
+  while (r.length > 1 && Math.abs(r[r.length - 1]) < 1e-9) r.pop();
+  return r;
+}
+function nodeTex(n) {
+  switch (n.t) {
+    case 'n': return String(n.v); case 'x': return 'x';
+    case 'paren': return '\\left(' + nodeTex(n.a) + '\\right)';
+    case '+': return nodeTex(n.a) + '+' + nodeTex(n.b);
+    case '-': return nodeTex(n.a) + '-' + nodeTex(n.b);
+    case 'neg': return '-' + nodeTex(n.a);
+    case '*': return nodeTex(n.a) + (n.imp ? '' : '\\cdot ') + nodeTex(n.b);
+    case '/': { const u = n.a.t === 'paren' ? n.a.a : n.a, v = n.b.t === 'paren' ? n.b.a : n.b; return '\\frac{' + nodeTex(u) + '}{' + nodeTex(v) + '}'; }
+    case '^': { const e = n.b.t === 'paren' ? n.b.a : n.b; return '{' + nodeTex(n.a) + '}^{' + nodeTex(e) + '}'; }
+  }
+}
+const TESTX = [-2.73, -1.31, -0.47, 0.38, 1.17, 1.93, 2.61, 3.42];
+function sameFn(f, g) { return TESTX.every(x => { const a = f(x), b = g(x); return isFinite(a) && Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b)); }); }
+function factorsOf(n) {
+  if (n.t === '*') return [...factorsOf(n.a), ...factorsOf(n.b)];
+  if (n.t === 'neg') return [{ t: 'n', v: -1 }, ...factorsOf(n.a)];
+  if (n.t === 'paren' && (n.a.t === '*' || n.a.t === 'neg' || n.a.t === 'paren')) return factorsOf(n.a);
+  if (n.t === '/' && !hasX(n.b)) return [...factorsOf(n.a), { t: 'n', v: 1 }];
+  return [n];
+}
+/* is this a product of constants, monomials and linear factors with no common factor left? */
+function factoredIssue(n) {
+  for (let f of factorsOf(n)) {
+    if (!hasX(f)) continue;
+    let base = f;
+    if (base.t === '^' && !hasX(base.b)) base = base.a;
+    while (base.t === 'paren') base = base.a;
+    const p = toPoly(base);
+    if (!p) return 'Write your answer as a product of factors.';
+    const d = p.length - 1;
+    if (p.slice(0, d).every(c => Math.abs(c) < 1e-9)) continue; // monomial like 3x²
+    if (d >= 2) return `${M(nodeTex(base))} can still be factored.`;
+    if (d === 1) {
+      const [c0, c1] = p;
+      if (Number.isInteger(c0) && Number.isInteger(c1) && gcd(c0, c1) > 1) return `${M(nodeTex(base))} still has a common factor of ${gcd(c0, c1)}. Pull it out to the front.`;
+    }
+  }
+  return null;
+}
+function parseList(s) {
+  const items = clean(s).split(/,|;|\bor\b|\band\b/).map(t => t.trim()).filter(Boolean);
+  if (!items.length) throw 'Type your answers, separated by commas.';
+  return items.map(t => { const v = parseNum(t); if (isNaN(v)) throw `I couldn't read "${t}". Use numbers like -3 or 2/3, separated by commas.`; return v; });
+}
+function parseIntervals(s) {
+  let t = clean(s).replace(/∞|infinity/gi, 'inf').replace(/\s+/g, '');
+  if (!t) throw 'Type your answer first.';
+  if (/^(allrealnumbers|allreals|r|ℝ)$/i.test(t)) t = '(-inf,inf)';
+  const out = [];
+  for (const piece of t.split(/∪|U|u/)) {
+    const m = piece.match(/^([\(\[])([^,]+),([^\]\)]+)([\)\]])$/);
+    if (!m) throw 'Write intervals like (−4, 1] or (−∞, 2) ∪ [5, ∞). Type "inf" for ∞ and "U" for ∪, or use the buttons.';
+    const end = e => { if (/^-inf$/.test(e)) return -Infinity; if (/^\+?inf$/.test(e)) return Infinity; const v = parseNum(e); if (isNaN(v)) throw `I couldn't read "${e}".`; return v; };
+    const lo = end(m[2]), hi = end(m[3]);
+    if ((lo === -Infinity && m[1] === '[') || (hi === Infinity && m[4] === ']') || lo === Infinity || hi === -Infinity) throw '∞ and −∞ always get a parenthesis, never a bracket.';
+    if (lo >= hi) throw `In ${piece.replace(/inf/g, '∞')}, the smaller number goes first.`;
+    out.push({ lo, hi, loC: m[1] === '[', hiC: m[4] === ']' });
+  }
+  return out;
+}
+function inSet(ivs, x) { return ivs.some(v => (x > v.lo || (v.loC && Math.abs(x - v.lo) < 1e-9)) && (x < v.hi || (v.hiC && Math.abs(x - v.hi) < 1e-9))); }
+function ivTex(ivs) { const e = v => v === Infinity ? '\\infty' : v === -Infinity ? '-\\infty' : new QD(v).tex(); return ivs.map(v => (v.loC ? '[' : '(') + e(v.lo) + ', ' + e(v.hi) + (v.hiC ? ']' : ')')).join(' \\cup '); }
+function ivTxt(ivs) { const e = v => v === Infinity ? 'inf' : v === -Infinity ? '-inf' : String(v); return ivs.map(v => (v.loC ? '[' : '(') + e(v.lo) + ',' + e(v.hi) + (v.hiC ? ']' : ')')).join(' U '); }
+/* a decimal that we know is a simple fraction → TeX */
+class QD { constructor(v) { for (let d = 1; d <= 60; d++) { const n = Math.round(v * d); if (Math.abs(n / d - v) < 1e-9) { this.q = new Q(n, d); return; } } this.q = null; this.v = v; } tex() { return this.q ? this.q.tex() : String(this.v); } }
+
+/* ---------- shared answer pieces ---------- */
+const OK = { ok: true };
+const no = msg => ({ ok: false, msg });
+const END_OPTS = [{ v: '+', html: M('\\infty') }, { v: '-', html: M('-\\infty') }];
+const endTex = v => v === '+' ? '\\infty' : '-\\infty';
+function endsOf(deg, sign) { const right = sign > 0 ? '+' : '-'; const left = deg % 2 === 0 ? right : (right === '+' ? '-' : '+'); return { left, right }; }
+function endParts(deg, sign) {
+  const e = endsOf(deg, sign);
+  return [
+    { key: 'L', label: `As ${M('x \\to -\\infty')}, ${M('y \\to')}`, kind: 'choice', options: END_OPTS, ans: e.left,
+      check: v => v === e.left ? OK : no(deg % 2 === 0 ? 'Even degree means both ends point the same way.' : 'Odd degree means the two ends point opposite ways.') },
+    { key: 'R', label: `As ${M('x \\to \\infty')}, ${M('y \\to')}`, kind: 'choice', options: END_OPTS, ans: e.right,
+      check: v => v === e.right ? OK : no('The right end follows the sign of the leading coefficient. Positive goes up to ∞, and negative goes down to −∞.') }
+  ];
+}
+function endSentence(deg, sign) {
+  const e = endsOf(deg, sign);
+  return `The leading coefficient is ${sign > 0 ? 'positive, so the right end goes up' : 'negative, so the right end goes down'}. The degree is ${deg % 2 ? 'odd, so the left end goes the opposite way' : 'even, so the left end goes the same way'}. As ${M('x \\to -\\infty')}, ${M('y \\to ' + endTex(e.left))}, and as ${M('x \\to \\infty')}, ${M('y \\to ' + endTex(e.right))}.`;
+}
+function numCheck(target, wrong) {
+  return v => { const x = parseNum(v); if (isNaN(x)) return no('Enter a number. Fractions like 3/4 are fine.'); return Math.abs(x - target) < 1e-6 ? OK : no(typeof wrong === 'function' ? wrong(x) : wrong); };
+}
+function listCheck(targets, extra) {
+  const T = []; targets.forEach(t => { if (!T.some(u => Math.abs(u - t) < 1e-9)) T.push(t); });
+  return v => {
+    let L; try { L = parseList(v); } catch (e) { return no(e); }
+    const S = []; L.forEach(t => { if (!S.some(u => Math.abs(u - t) < 1e-6)) S.push(t); });
+    const hit = T.filter(t => S.some(s => Math.abs(s - t) < 1e-6)).length;
+    const wrong = S.filter(s => !T.some(t => Math.abs(s - t) < 1e-6));
+    if (hit === T.length && !wrong.length) return OK;
+    if (extra) { const m = extra(S, T, hit, wrong); if (m) return no(m); }
+    if (wrong.length && wrong.every(w => T.some(t => Math.abs(t + w) < 1e-6))) return no('Check your signs. The factor (x + 3) is zero when x = −3, not 3.');
+    if (!wrong.length) return no(`You have ${hit} of the ${T.length} values. There ${T.length - hit === 1 ? 'is one' : 'are ' + (T.length - hit)} more.`);
+    return no(`${wrong.length === 1 ? 'One of your values isn\'t' : 'Some of your values aren\'t'} right. Set each factor equal to 0.`);
+  };
+}
+function exprCheck(targetFn, diagnose) {
+  return v => {
+    let n; try { n = parseExpr(v); } catch (e) { return no(e); }
+    const f = x => evalN(n, x);
+    if (sameFn(f, targetFn)) return OK;
+    return no(diagnose ? diagnose(n, f) : 'Not quite.');
+  };
+}
+function ineqCheck(target, rootVals) {
+  return v => {
+    let iv; try { iv = parseIntervals(v); } catch (e) { return no(e); }
+    const ends = []; iv.forEach(o => { if (isFinite(o.lo)) ends.push(o.lo); if (isFinite(o.hi)) ends.push(o.hi); });
+    const crit = [...new Set([...rootVals, ...ends])].sort((a, b) => a - b);
+    const tests = [crit[0] - 1000, crit[crit.length - 1] + 1000];
+    crit.forEach((c, i) => { tests.push(c); if (i + 1 < crit.length) tests.push((c + crit[i + 1]) / 2); });
+    let atRoot = false, elsewhere = false, opposite = true;
+    for (const x of tests) {
+      const a = inSet(iv, x), b = inSet(target, x), isRoot = rootVals.some(r => Math.abs(r - x) < 1e-9);
+      if (a !== b) { if (isRoot) atRoot = true; else elsewhere = true; }
+      if (!isRoot && a === b) opposite = false;
+    }
+    if (!atRoot && !elsewhere) return OK;
+    const badEnd = ends.find(e => !rootVals.some(r => Math.abs(r - e) < 1e-6));
+    if (badEnd !== undefined) return no(`The endpoints of your intervals should be zeros of the polynomial. Check whether ${fmtNum(+badEnd.toFixed(4))} really is a zero.`);
+    if (!elsewhere) return no('Your intervals are in the right places. Check the brackets: use [ ] when the zeros are included (≤ or ≥), and ( ) when they are not (< or >).');
+    if (opposite) return no('Those are the regions with the opposite sign. < 0 means below the x-axis (negative), and > 0 means above it (positive).');
+    return no('Not quite. Make a sign chart: mark the zeros, then decide whether the polynomial is positive or negative in each region.');
+  };
+}
+function signChart(fn, rootVals) {
+  const rs = [...new Set(rootVals)].sort((a, b) => a - b);
+  const mids = [rs[0] - 1, ...rs.slice(1).map((r, i) => (r + rs[i]) / 2), rs[rs.length - 1] + 1];
+  let h = '<div class="signs">';
+  mids.forEach((m, i) => {
+    const s = fn(m) > 0;
+    h += `<span class="sg ${s ? 'pos' : 'neg'}">${s ? '+' : '−'}</span>`;
+    if (i < rs.length) h += `<span class="sz">${M(new QD(rs[i]).tex())}</span>`;
+  });
+  return h + '</div>';
+}
+
+/* =================== problem types =================== */
+const FNAMES = ['f', 'g', 'h', 'p', 'q', 'r', 's', 'k'];
+
+/* 1. degree, leading coefficient, end behavior from standard form */
+function genStdEnd() {
+  const deg = R.int(2, 6), nt = R.int(2, Math.min(4, deg + 1));
+  const others = R.shuffle([...Array(deg).keys()]).slice(0, nt - 1);
+  const exps = [deg, ...others];
+  const p = Array.from({ length: deg + 1 }, () => new Q(0));
+  exps.forEach((e, i) => { p[e] = new Q(i === 0 ? R.pick([1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -7]) : R.nz(-9, 9)); });
+  let order = R.shuffle(exps);
+  if (order[0] === deg && R.r() < 0.75) order = [...order.slice(1), deg];
+  const name = R.pick(FNAMES), lc = p[deg].v, first = order[0], sign = Math.sign(lc);
+  const parts = [
+    { key: 'deg', label: 'Degree', kind: 'num', ans: String(deg), check: numCheck(deg, x => x === first && first !== deg ? 'The degree is the highest exponent, not the exponent of the first term written.' : 'The degree is the highest exponent on x.') },
+    { key: 'lc', label: 'Leading coefficient', kind: 'num', ans: String(lc), check: numCheck(lc, x => Math.abs(x - p[first].v) < 1e-9 && first !== deg ? 'The leading coefficient belongs to the highest power of x, not the first term written.' : `Find the ${M('x^{' + deg + '}')} term. Its number is the leading coefficient.`) },
+    { key: 'nt', label: 'Number of terms', kind: 'num', ans: String(nt), check: numCheck(nt, 'Count the pieces separated by + and − signs.') },
+    ...endParts(deg, sign)
+  ];
+  return {
+    prompt: `Fill in the blanks for this polynomial.${MD(name + '(x) = ' + polyTex(p, order))}`,
+    parts,
+    hints: [
+      'Rewrite it in standard form, with the highest exponent first. The order it was written in doesn\'t matter.',
+      `The degree is the highest exponent. The leading coefficient is the number in front of that term.`,
+      'For end behavior, the right end follows the sign of the leading coefficient. With an even degree the left end matches the right; with an odd degree it\'s the opposite.'
+    ],
+    sol: `<p>In standard form: ${M(name + '(x) = ' + polyTex(p))}</p><p>Degree ${deg}, leading coefficient ${fmtNum(lc)}, ${nt} terms.</p><p>${endSentence(deg, sign)}</p>`
+  };
+}
+
+/* 2. degree, leading term, end behavior from factored form */
+function genFacEnd() {
+  for (;;) {
+    const a = Q.of(R.pick([1, -1, 2, -2, 3, -3, new Q(1, 2), new Q(-1, 2), new Q(1, 3), new Q(-1, 3), new Q(-1, 4)]));
+    const nf = R.int(2, 3), fs = [], roots = [];
+    let bare = false, rev = false, big = false;
+    for (let i = 0; i < nf; i++) {
+      let f; const u = R.r();
+      if (u < 0.18 && !bare) { f = lin(1, 0); bare = true; }
+      else if (u < 0.42 && !rev) { f = lin(-1, R.int(1, 6), true); rev = true; }
+      else if (u < 0.55 && !big) { let p, q; do { p = R.pick([2, 3]); q = R.nz(-5, 5); } while (gcd(p, q) !== 1); f = lin(p, q); big = true; }
+      else f = lin(1, R.nz(-6, 6));
+      if (roots.some(r => r.eq(f.roots[0]))) { i--; continue; }
+      roots.push(f.roots[0]);
+      fs.push({ f, m: Math.abs(f.p) > 1 ? R.pick([1, 2]) : R.pick([1, 1, 2, 2, 3]) });
+    }
+    const F = Fx(a, fs), deg = fs.reduce((s, o) => s + o.m, 0);
+    if (deg < 3 || deg > 6) continue;
+    const lead = fs.reduce((s, { f, m }) => s.mul(new Q(Math.pow(f.p, m))), a);
+    const name = R.pick(FNAMES), sign = lead.sign();
+    const ltTex = termTex(lead, deg, true), ltTxt = termTxt(lead, deg, true);
+    const target = x => lead.v * Math.pow(x, deg);
+    const anyBig = fs.some(o => Math.abs(o.f.p) !== 1);
+    const parts = [
+      { key: 'deg', label: 'Degree', kind: 'num', ans: String(deg), check: numCheck(deg, 'Add up the powers on the x-terms of every factor. A factor with no exponent counts as 1.') },
+      { key: 'lt', label: 'Leading term', kind: 'expr', ans: ltTxt, check: exprCheck(target, (n, f) => {
+          const sp = toPoly(n);
+          if (!sp) return 'Write the leading term like -2x^5.';
+          if (sp.length - 1 !== deg) return 'The exponent on your leading term should equal the degree.';
+          const c = sp[sp.length - 1];
+          if (Math.abs(c + lead.v) < 1e-9) return 'Check the sign. Every negative counts, including the −x in a factor like (3 − x).';
+          if (Math.abs(c - a.v) < 1e-9 && anyBig) return 'Don\'t forget the x-coefficients inside the factors. For example, (2x + 1)³ contributes (2x)³ = 8x³.';
+          return 'Multiply a by the x-part of each factor, raised to that factor\'s power.';
+        }) },
+      ...endParts(deg, sign)
+    ];
+    const pieces = fs.map(({ f, m }) => { const t = (f.p === 1 ? '' : f.p === -1 ? '-' : f.p) + 'x'; return m === 1 ? (f.p < 0 ? '(' + t + ')' : t) : '(' + t + ')^{' + m + '}'; });
+    return {
+      prompt: `You do not need to multiply out.${MD(name + '(x) = ' + Ftex(F))}`,
+      parts,
+      hints: [
+        'Only the x-term of each factor matters for the leading term. Ignore the constants inside the factors.',
+        `Degree: add the powers, ${fs.map(o => o.m).join(' + ')}.`,
+        `Leading term: multiply ${a.eq(1) ? 'the x-parts' : 'a = ' + M(a.tex()) + ' by the x-parts'}, each raised to its power. Then use the sign and the degree for the end behavior.`
+      ],
+      sol: `<p>Leading term: ${M((a.eq(1) ? '' : a.eq(-1) ? '-' : a.tex() + '\\cdot ') + pieces.join('\\cdot ') + ' = ' + ltTex)}</p><p>Degree ${deg}.</p><p>${endSentence(deg, sign)}</p>`
+    };
+  }
+}
+
+/* 3. end behavior from a graph */
+function genGraphEnd() {
+  const { roots, a } = genShape({ minDeg: 2, maxDeg: 5 });
+  const deg = roots.reduce((s, o) => s + o.m, 0), sign = a.sign();
+  const opts2 = (x, y) => [{ v: x, html: x }, { v: y, html: y }];
+  const parity = deg % 2 ? 'odd' : 'even', sg = sign > 0 ? 'positive' : 'negative';
+  return {
+    prompt: 'Look at the graph. Choose the degree type and the sign of the leading coefficient a, then describe the end behavior.',
+    graph: graphSVG(rootsFn(roots, a)),
+    parts: [
+      { key: 'par', label: 'Degree', kind: 'choice', options: opts2('even', 'odd'), ans: parity, check: v => v === parity ? OK : no('Look at the two arrows. Pointing the same way means even; opposite ways means odd.') },
+      { key: 'sg', label: 'a is', kind: 'choice', options: opts2('positive', 'negative'), ans: sg, check: v => v === sg ? OK : no('Look at the right end only. Up means a is positive; down means a is negative.') },
+      ...endParts(deg, sign)
+    ],
+    hints: ['Ignore the middle of the graph. Only the two arrows matter here.', 'Arrows pointing the same way (both up or both down) mean an even degree. Opposite ways mean odd.', 'The right arrow tells you the sign of a: up for positive, down for negative.'],
+    sol: `<p>The left end goes ${endsOf(deg, sign).left === '+' ? 'up' : 'down'} and the right end goes ${sign > 0 ? 'up' : 'down'}, so the degree is ${parity} and a is ${sg}.</p><p>As ${M('x \\to -\\infty')}, ${M('y \\to ' + endTex(endsOf(deg, sign).left))}, and as ${M('x \\to \\infty')}, ${M('y \\to ' + endTex(endsOf(deg, sign).right))}.</p><p class="small">(One graph that looks like this: ${M('y = ' + Ftex(shapeF(roots, a)))}.)</p>`
+  };
+}
+
+/* 4. intercepts, then pick the graph */
+function behavior(m) { return m === 1 ? 'crosses' : m === 2 ? 'bounces (touches and turns around)' : 'flattens out as it crosses'; }
+function genMatch() {
+  for (;;) {
+    const { roots, a } = genShape({ minDeg: 2, maxDeg: 5, extra: (rs, a) => Math.abs(rootsFn(rs, a)(0)) <= 9.5 });
+    const fn = rootsFn(roots, a);
+    const singles = roots.filter(o => o.m === 1);
+    let F = shapeF(roots, a), grouped = false;
+    if (singles.length >= 2 && R.r() < 0.3) {
+      const [u, w] = R.shuffle(singles).slice(0, 2);
+      const fs = []; let placed = false;
+      for (const o of roots) { if (o === u || o === w) { if (!placed) { fs.push({ f: quadF(u.r, w.r), m: 1 }); placed = true; } } else fs.push({ f: lin(1, -o.r), m: o.m }); }
+      F = Fx(a, fs); grouped = true;
+    }
+    // distractors
+    const cands = [
+      { roots, a: a.neg(), why: 'That graph has the right zeros but the ends point the wrong way. Check the sign of the leading coefficient.' },
+      { roots: roots.map(o => ({ r: -o.r, m: o.m })).sort((u, v) => u.r - v.r), a: a.mul(Math.pow(-1, roots.reduce((s, o) => s + o.m, 0))), why: 'Check the zeros. The factor (x + 3) gives x = −3, not x = 3.' }
+    ];
+    const m2 = roots.find(o => o.m === 2), m1 = roots.find(o => o.m === 1);
+    if (m2 && m1) cands.push({ roots: roots.map(o => o === m2 ? { r: o.r, m: 1 } : o === m1 ? { r: o.r, m: 2 } : o), a, why: 'Look at what happens at each zero. An odd power crosses the x-axis; a squared factor bounces.' });
+    else if (m1) cands.push({ roots: roots.map(o => o === m1 ? { r: o.r, m: o.m + 1 } : o), a: null, why: 'Look at what happens at each zero. An odd power crosses the x-axis; a squared factor bounces.' });
+    const m3 = roots.find(o => o.m === 3);
+    if (m3) cands.push({ roots: roots.map(o => o === m3 ? { r: o.r, m: 1 } : o), a: null, why: 'A cubed factor flattens out as it crosses. Look closely at each zero.' });
+    cands.push({ roots: cands[1].roots, a: cands[1].a.neg(), why: 'Check the zeros (signs inside the factors) and the end behavior.' });
+    const fns = [fn], opts = [];
+    for (const c of cands) {
+      let aa = c.a;
+      if (!aa) { const d = c.roots.reduce((s, o) => s + o.m, 0); const want = endsOf(d, 1).right === endsOf(roots.reduce((s, o) => s + o.m, 0), a.sign()).right ? 1 : -1; aa = fitA(c.roots, want); if (!aa) continue; }
+      const g = rootsFn(c.roots, aa);
+      if (!curveFits(g, c.roots.map(o => o.r))) continue;
+      if (fns.some(h => TESTX.concat([-4.5, 4.5, 0]).every(x => Math.abs(h(x) - g(x)) < 0.6))) continue;
+      fns.push(g); opts.push({ fn: g, why: c.why });
+      if (opts.length === 3) break;
+    }
+    if (opts.length < 3) continue;
+    const all = R.shuffle([{ fn, why: null }, ...opts]);
+    const letters = ['A', 'B', 'C', 'D'];
+    const correct = letters[all.findIndex(o => o.why === null)];
+    const name = R.pick(FNAMES);
+    const y0 = roots.reduce((s, { r, m }) => s.mul(new Q(Math.pow(-r, m))), a);
+    const zeros = roots.map(o => o.r);
+    const zeroLine = roots.map(o => `${M('x = ' + o.r)} ${o.m === 1 ? '' : '(power ' + o.m + ') '}${behavior(o.m)}`).join('; ');
+    const deg = roots.reduce((s, o) => s + o.m, 0);
+    return {
+      prompt: `${grouped ? 'Factor completely, then find' : 'Find'} the intercepts and choose the graph.${MD(name + '(x) = ' + Ftex(F))}`,
+      parts: [
+        { key: 'xi', label: 'x-intercepts', hint: 'x-values, separated by commas', kind: 'list', ans: zeros.join(', '), check: listCheck(zeros) },
+        { key: 'yi', label: 'y-intercept', hint: 'the y-value', kind: 'num', ans: y0.txt(), check: numCheck(y0.v, 'Find ' + name + '(0): put 0 in for x in every factor and multiply. Don\'t forget the number in front.') },
+        { key: 'gr', label: 'Which graph?', kind: 'graphs', options: all.map((o, i) => ({ v: letters[i], html: graphSVG(o.fn, { small: true }) })), ans: correct,
+          check: v => v === correct ? OK : no(all[letters.indexOf(v)].why) }
+      ],
+      hints: [
+        `${grouped ? 'Factor the quadratic piece first. Then set' : 'Set'} each factor equal to 0 to get the x-intercepts.`,
+        `The y-intercept is ${M(name + '(0)')}. Put 0 in for x everywhere.`,
+        'At each zero: an odd power crosses, power 2 bounces, power 3 flattens as it crosses. Then check the end behavior to pick the graph.'
+      ],
+      sol: `${grouped ? `<p>Factored: ${M(name + '(x) = ' + Ftex(shapeF(roots, a)))}</p>` : ''}<p>Zeros: ${zeroLine}.</p><p>y-intercept: ${M(name + '(0) = ' + y0.tex())}</p><p>Degree ${deg}. ${endSentence(deg, a.sign())}</p><p>The answer is graph ${correct}.</p>${graphSVG(fn, { dots: zeros.map(r => [r, 0]).concat([[0, y0.v]]) })}`
+    };
+  }
+}
+
+/* 5. write the equation from a graph */
+function genWrite() {
+  for (;;) {
+    const { roots, a } = genShape({ minDeg: 3, maxDeg: 5, avoidZero: true, extra: (rs, a) => { const b = rootsFn(rs, a)(0); return Math.abs(b - Math.round(b)) < 1e-9 && Math.round(b) !== 0 && Math.abs(b) <= 9; } });
+    const fn = rootsFn(roots, a), b = Math.round(fn(0));
+    const F = shapeF(roots, a), K = roots.reduce((s, { r, m }) => s * Math.pow(-r, m), 1);
+    const bare = Fx(1, F.fs);
+    return {
+      prompt: `Write an equation for the polynomial in the graph. Type it in factored form, like ${M('-\\frac{1}{3}(x+2)^{2}(x-1)')}.`,
+      graph: graphSVG(fn, { dots: roots.map(o => [o.r, 0]).concat([[0, b]]), labels: [[0, b, `(0, ${fmtNum(b)})`]] }),
+      parts: [{ key: 'eq', label: 'f(x) =', kind: 'expr', ph: 'e.g. -1/2(x+1)^2(x-3)', ans: Ftxt(F), check: exprCheck(fn, (n, f) => {
+        const ratio = TESTX.map(x => f(x) / fn(x));
+        if (ratio.every(r => isFinite(r) && Math.abs(r - ratio[0]) < 1e-6 * Math.max(1, Math.abs(ratio[0])))) return `Your zeros and powers look right, but the stretch factor a is off. Use the point (0, ${fmtNum(b)}) to solve for a.`;
+        if (roots.every(o => Math.abs(f(o.r)) < 1e-6)) return 'Your zeros are right. Check the powers: does the graph cross (power 1), bounce (power 2), or flatten (power 3) at each zero?';
+        return 'Check your factors. An x-intercept at x = −2 gives the factor (x + 2).';
+      }) }],
+      hints: [
+        'Each x-intercept r gives a factor (x − r). If the graph crosses there, use power 1. If it bounces, use power 2. If it flattens as it crosses, use power 3.',
+        `Write ${M('f(x) = a' + Ftex(bare))}. Then use the y-intercept to find a.`,
+        `Put in x = 0: ${M('a \\cdot (' + K + ') = ' + b)}. Solve for a.`
+      ],
+      sol: `<p>Zeros: ${roots.map(o => `${M('x = ' + o.r)} ${behavior(o.m)}`).join('; ')}.</p><p>So ${M('f(x) = a' + Ftex(bare))}.</p><p>At x = 0: ${M('a \\cdot (' + K + ') = ' + b)}, so ${M('a = ' + a.tex())}.</p><p>${M('f(x) = ' + Ftex(F))}</p>`
+    };
+  }
+}
+
+/* 6 & 7. factoring builders */
+function buildFactor(subs) {
+  const sub = R.pick(subs);
+  let F, steps, hint2;
+  const X = n => ({ f: lin(1, 0), m: n });
+  const L = (p, q, m = 1) => ({ f: lin(p, q), m });
+  const mono = (k, n) => (k === 1 ? '' : k) + (n === 0 ? '' : n === 1 ? 'x' : 'x^{' + n + '}');
+  switch (sub) {
+    case 'ac': {
+      let p, q, r, s;
+      do { p = R.int(1, 4); r = R.int(2, 5); q = R.nz(-7, 7); s = R.nz(-7, 7); } while (gcd(p, q) !== 1 || gcd(r, s) !== 1 || p * s + q * r === 0 || (p === r && q === s) || Math.abs(p * r * q * s) > 120);
+      F = Fx(1, [L(p, q), L(r, s)]);
+      const A = p * r, B = p * s + q * r, C = q * s;
+      const split = polyTex([new Q(0), new Q(p * s), new Q(A)]) + termTex(new Q(q * r), 1, false) + termTex(new Q(C), 0, false);
+      const g1 = mono(p, 1), qq = q === 1 ? ' + ' : q === -1 ? ' - ' : (q < 0 ? ' - ' + -q : ' + ' + q);
+      steps = [`${M('a \\cdot c = ' + A + '\\cdot ' + (C < 0 ? '(' + C + ')' : C) + ' = ' + A * C)}. Two numbers that multiply to ${A * C} and add to ${B}: ${p * s} and ${q * r}.`,
+        `Split the middle term: ${M(split)}`,
+        `Group: ${M(g1 + lin(r, s).tex + qq + lin(r, s).tex)}`];
+      hint2 = `The leading coefficient isn't 1, so use the ac method. Find two numbers that multiply to ${M('a \\cdot c')} and add to ${M('b')}.`;
+      break;
+    }
+    case 'gcfdos': {
+      const k = R.int(2, 6), m = R.int(1, 6);
+      F = Fx(k, [X(1), L(1, -m), L(1, m)]);
+      steps = [`GCF: ${M(mono(k, 1) + '(x^{2} - ' + m * m + ')')}`, `Difference of squares: ${M('x^{2} - ' + m * m + ' = (x - ' + m + ')(x + ' + m + ')')}`];
+      hint2 = 'After the GCF, look for a difference of squares: A² − B² = (A − B)(A + B).';
+      break;
+    }
+    case 'dos': {
+      let p, q; do { p = R.int(2, 7); q = R.int(1, 9); } while (gcd(p, q) !== 1);
+      F = Fx(1, [L(p, -q), L(p, q)]);
+      steps = [`It's a difference of squares: ${M('(' + p + 'x)^{2} - ' + q + '^{2}')}`];
+      hint2 = 'Two perfect squares with a minus sign between them: A² − B² = (A − B)(A + B).';
+      break;
+    }
+    case 'group': {
+      let p, r; do { p = R.pick([1, 1, 2, 3]); r = R.nz(-6, 6); } while (gcd(p, r) !== 1);
+      const m = R.int(1, 5);
+      F = Fx(1, [L(p, -r), L(1, -m), L(1, m)]);
+      const base = lin(p, -r).tex;
+      steps = [`Group the first two terms and the last two: ${M('x^{2}' + base + ' - ' + (m * m === 1 ? '' : m * m) + base)}`, `Factor out ${M(base)}: ${M(base + '(x^{2} - ' + m * m + ')')}`, `Difference of squares: ${M('x^{2} - ' + m * m + ' = (x - ' + m + ')(x + ' + m + ')')}`];
+      hint2 = 'Four terms means grouping. Factor the first two terms, then the last two, and look for a matching binomial.';
+      break;
+    }
+    case 'gcfsq': {
+      const k = R.int(2, 5), n = R.pick([1, 2]), m = R.nz(-5, 5);
+      F = Fx(k, [X(n), L(1, m, false)].map((o, i) => i === 1 ? { f: o.f, m: 2 } : o));
+      const tri = polyTex([new Q(m * m), new Q(2 * m), new Q(1)]);
+      steps = [`GCF: ${M(mono(k, n) + '(' + tri + ')')}`, `The trinomial is a perfect square: ${M(tri + ' = ' + lin(1, m).tex + '^{2}')}`];
+      hint2 = 'After the GCF, the trinomial left over factors into two matching binomials, so it\'s a perfect square.';
+      break;
+    }
+    case 'gcftri': {
+      const k = R.pick([1, 2, 3, 4, 5]), n = R.pick([1, 2]);
+      let r, s; do { r = R.nz(-6, 6); s = R.nz(-6, 6); } while (r === s || r === -s);
+      F = Fx(k, [X(n), L(1, -r), L(1, -s)]);
+      const tri = polyTex([new Q(r * s), new Q(-(r + s)), new Q(1)]);
+      steps = [`GCF: ${M(mono(k, n) + '(' + tri + ')')}`, `Two numbers that multiply to ${r * s} and add to ${-(r + s)}: ${-r} and ${-s}.`];
+      hint2 = 'After the GCF, factor the trinomial: two numbers that multiply to c and add to b.';
+      break;
+    }
+  }
+  return { sub, F, poly: Fexpand(F), steps, hint2 };
+}
+function genFactor() {
+  const B = buildFactor(['ac', 'gcfdos', 'dos', 'group', 'gcfsq', 'gcftri']);
+  const fn = x => P.ev(B.poly, x);
+  return {
+    prompt: `Factor completely.${MD(polyTex(B.poly))}`,
+    parts: [{ key: 'fac', label: 'Factored', kind: 'expr', ph: 'e.g. 3x(x-2)(x+2)', ans: Ftxt(B.F), check: v => {
+      let n; try { n = parseExpr(v); } catch (e) { return no(e); }
+      if (!sameFn(x => evalN(n, x), fn)) return no('That doesn\'t multiply back out to the original. Check your signs and numbers.');
+      const issue = factoredIssue(n);
+      return issue ? no('Close! It\'s equivalent, but not factored completely. ' + issue) : OK;
+    } }],
+    hints: ['Step 1, always: is there a GCF? Pull it out first.', B.hint2, 'Check every factor when you\'re done. Can any of them still be factored? x² − 9 can!'],
+    sol: `<ol>${B.steps.map(s => `<li>${s}</li>`).join('')}</ol><p>${M(polyTex(B.poly) + ' = ' + Ftex(B.F))}</p>`
+  };
+}
+function genSolve() {
+  const B = buildFactor(['ac', 'gcftri', 'group', 'gcfdos', 'gcftri', 'ac']);
+  const roots = distinctRootVals(B.F);
+  const hasZero = roots.some(r => r.isZero());
+  return {
+    prompt: `Solve by factoring.${MD(polyTex(B.poly) + ' = 0')}`,
+    parts: [{ key: 'sol', label: 'x =', hint: 'all solutions, separated by commas', kind: 'list', ans: roots.map(r => r.txt()).join(', '),
+      check: listCheck(roots.map(r => r.v), (S, T, hit, wrong) => hasZero && !S.some(s => Math.abs(s) < 1e-9) && !wrong.length ? 'You\'re missing a solution. When you factor out x, the factor x = 0 gives a solution too. Never divide both sides by x.' : null) }],
+    hints: ['Get 0 on one side (it already is), then factor completely. Start with a GCF.', B.hint2, 'Set each factor equal to 0. A factor of x gives x = 0, and a factor like (3x + 2) gives x = −2/3.'],
+    sol: `<ol>${B.steps.map(s => `<li>${s}</li>`).join('')}</ol><p>${M(Ftex(B.F) + ' = 0')}</p><p>${M('x = ' + roots.map(r => r.tex()).join(',\\ '))}</p>`
+  };
+}
+
+/* 8. polynomial inequalities */
+function genIneq() {
+  for (;;) {
+    const sub = R.pick(['quad', 'cubic', 'double', 'gcfcubic']);
+    let F, showExpanded = false;
+    if (sub === 'quad') { let r1, r2; do { r1 = R.int(-6, 6); r2 = R.int(-6, 6); } while (r1 >= r2 || r1 === -r2 && R.r() < 0.5); F = Fx(1, [{ f: lin(1, -r1), m: 1 }, { f: lin(1, -r2), m: 1 }]); showExpanded = true; }
+    else if (sub === 'cubic') { const rs = R.shuffle([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]).slice(0, 3).sort((a, b) => a - b); F = Fx(1, rs.map(r => ({ f: lin(1, -r), m: 1 }))); }
+    else if (sub === 'double') { const [r, s] = R.shuffle([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]).slice(0, 2); F = Fx(1, R.shuffle([{ f: lin(1, -r), m: 1 }, { f: lin(1, -s), m: 2 }])); }
+    else { const m = R.int(1, 5); F = Fx(1, [{ f: lin(1, 0), m: 1 }, { f: lin(1, -m), m: 1 }, { f: lin(1, m), m: 1 }]); showExpanded = true; }
+    const ops = [['<', '<', true, -1], ['>', '>', true, 1], ['\\le', '≤', false, -1], ['\\ge', '≥', false, 1]];
+    const [opTex, opTxt, strict, want] = R.pick(ops);
+    const fn = Ffn(F), rv = distinctRootVals(F).map(r => r.v);
+    const bounds = [-Infinity, ...rv, Infinity];
+    const good = bounds.slice(0, -1).map((lo, i) => { const hi = bounds[i + 1]; const mid = !isFinite(lo) ? hi - 1 : !isFinite(hi) ? lo + 1 : (lo + hi) / 2; return fn(mid) * want > 0; });
+    const ivs = []; let cur = null, bad = false;
+    for (let i = 0; i < good.length; i++) {
+      const lo = bounds[i], hi = bounds[i + 1];
+      if (good[i]) {
+        if (cur && !strict && cur.hi === lo) cur.hi = hi; else { cur = { lo, hi, loC: !strict && isFinite(lo), hiC: false }; ivs.push(cur); }
+        cur.hiC = !strict && isFinite(hi);
+      } else if (!strict && isFinite(hi) && !(good[i + 1])) bad = true; // isolated point
+    }
+    if (bad || !ivs.length) continue;
+    if (ivs.length === 1 && ivs[0].lo === -Infinity && ivs[0].hi === Infinity) continue;
+    const lhs = showExpanded ? polyTex(Fexpand(F)) : Ftex(F);
+    return {
+      prompt: `Solve. Write your answer in interval notation.${MD(lhs + ' ' + opTex + ' 0')}`,
+      parts: [{ key: 'iv', label: 'Answer', kind: 'interval', ans: ivTxt(ivs), check: ineqCheck(ivs, rv) }],
+      hints: [
+        `${showExpanded ? 'Factor first. Then find' : 'Find'} the zeros and mark them on a number line. They split the line into regions.`,
+        'In each region the polynomial is either all positive or all negative. Test one number from each region (or use the end behavior and cross/bounce).',
+        `${want < 0 ? '< 0 means negative, below the x-axis.' : '> 0 means positive, above the x-axis.'} ${strict ? 'The zeros are not included, so use ( ).' : '"Or equal to" includes the zeros, so use [ ] at them.'} ∞ always gets ( ).`
+      ],
+      sol: `${showExpanded ? `<p>Factor: ${M(Ftex(F) + ' ' + opTex + ' 0')}</p>` : ''}<p>Zeros: ${M('x = ' + rv.map(v => new QD(v).tex()).join(',\\ '))}. Sign chart:</p>${signChart(fn, rv)}<p>We want where it is ${want < 0 ? 'negative' : 'positive'}${strict ? '' : ' or zero'}:</p><p>${M(ivTex(ivs))}</p>`
+    };
+  }
+}
+
+const POLY_TYPES = [
+  { id: 'std-end', name: 'Degree & end behavior', sub: 'from standard form', ref: 'HW 4 #1–4', gen: genStdEnd },
+  { id: 'fac-end', name: 'Leading term & end behavior', sub: 'from factored form', ref: 'HW 4 #5–7', gen: genFacEnd },
+  { id: 'graph-end', name: 'End behavior from a graph', sub: 'even/odd, sign of a', ref: 'HW 4 #8–9', gen: genGraphEnd },
+  { id: 'match', name: 'Intercepts & graphing', sub: 'zeros, y-intercept, pick the graph', ref: 'HW 4 #10–15', gen: genMatch },
+  { id: 'write', name: 'Write the equation', sub: 'from a graph', ref: 'HW 4 #16–17', gen: genWrite },
+  { id: 'factor', name: 'Factor completely', sub: 'GCF, ac method, grouping, squares', ref: 'HW 4 #21–28', gen: genFactor },
+  { id: 'solve', name: 'Solve by factoring', sub: 'find all solutions', ref: 'HW 4 #29–30', gen: genSolve },
+  { id: 'ineq', name: 'Polynomial inequalities', sub: 'interval notation', ref: 'HW 4 #18–20', gen: genIneq }
+];
+function makeProblem(typeId, seed) { RNG = mulberry32(seed); const T = POLY_TYPES.find(t => t.id === typeId); const p = T.gen(); RNG = Math.random; return p; }
+
+if (typeof module !== 'undefined') module.exports = { POLY_TYPES, makeProblem, parseExpr, parseIntervals, parseList, factoredIssue, evalN, toPoly, curveFits };
+
+</script>
+<script>
+{
+const UNITS = [
+  { id: 'u1', tab: 'Unit 1', name: 'Systems', planned: ['Solving equations, including fractions', 'Writing equations of lines', 'Slope and intercepts from any form', 'Systems by substitution and elimination', 'Systems word problems', 'Solving inequalities', 'Circles: center and radius', 'Is the point a solution? (inequalities and systems)'] },
+  { id: 'u2', tab: 'Unit 2', name: 'Functions', planned: ['Evaluating from equations, tables and graphs', 'Operations on functions', 'Composition', 'Function or not', 'Domain and range from a graph', 'Piecewise functions'] },
+  { id: 'u25', tab: 'Unit 2.5', name: 'Transformations', planned: ['Describe the transformation', 'Write the equation from a description', 'Where does a point move?'] },
+  { id: 'u3', tab: 'Unit 3', name: 'Quadratics', planned: ['Multiplying binomials', 'Solving with square roots', 'Factoring, all types', 'Converting between forms', 'Vertex using −b/2a', 'Completing the square', 'Quadratic formula', 'Projectile problems', 'Quadratic inequalities'] },
+  { id: 'u4', tab: 'Unit 4', name: 'Polynomials', types: POLY_TYPES }
+];
+const PH = { num: 'e.g. 3 or -2/3', list: 'e.g. -2, 1, 4', expr: 'e.g. -2x^5', interval: 'e.g. (-inf, 2] U [5, inf)' };
+let S = { unit: 'u4', mix: true, type: 'match', seed: 0, vals: {}, hints: 0, tries: 0, sol: false, done: false, missed: false, tally: {} };
+let prob = null;
+/* Quiz A key: 32 points. Graphing items 1-5 (intercepts + shape) 16, solve by factoring 6, write the equation 3,
+   inequality 3, factor completely 2, degree/sign/ends 2 (shared by the three end-behavior types). */
+const TOTAL = 32;
+const PTS = { match: 16, solve: 6, write: 3, ineq: 3, factor: 2, 'std-end': 2 / 3, 'fac-end': 2 / 3, 'graph-end': 2 / 3 };
+const GROUPS = [
+  { name: 'Biggest part of the quiz', ids: ['match', 'solve'] },
+  { name: 'Also on the quiz', ids: ['write', 'ineq', 'factor'] },
+  { name: 'Building blocks', note: 'Only 6% of the quiz on their own, but you use end behavior in every graph.', ids: ['std-end', 'fac-end', 'graph-end'], shared: true }
+];
+const pct = id => Math.round(PTS[id] / TOTAL * 100);
+function weightedType() {
+  const ids = Object.keys(PTS); let r = Math.random() * TOTAL;
+  for (const id of ids) { r -= PTS[id]; if (r < 0) return id; }
+  return ids[0];
+}
+const $ = s => document.querySelector(s);
+const main = $('#main');
+
+function typeset(root) {
+  if (!window.katex) return;
+  root.querySelectorAll('.m').forEach(el => {
+    if (el.dataset.k) return;
+    try { katex.render(el.textContent, el, { throwOnError: false, displayMode: el.classList.contains('d') }); el.dataset.k = 1; } catch (e) {}
+  });
+}
+function unit() { return UNITS.find(u => u.id === S.unit); }
+function typeDef() { return POLY_TYPES.find(t => t.id === S.type); }
+
+function renderTabs() {
+  $('#tabs').innerHTML = UNITS.map(u => `<button role="tab" id="tab-${u.id}" data-u="${u.id}" aria-selected="${u.id === S.unit}">${u.tab}<b>${u.name}</b></button>`).join('');
+}
+function render() {
+  renderTabs();
+  const u = unit();
+  if (!u.types) {
+    main.innerHTML = `<section class="soon"><span class="tag">Coming soon</span><h2>${u.tab}: ${u.name}</h2><p>Problem types planned for this unit:</p><ul>${u.planned.map(p => `<li>${p}</li>`).join('')}</ul><p>For now, try <button class="btn" data-u="u4">Unit 4: Polynomials</button></p></section>`;
+    return;
+  }
+  main.innerHTML = `<div class="layout"><nav class="types" id="types" aria-label="Problem types"></nav><article class="card" id="card"></article></div>`;
+  renderTypes();
+  if (!prob) newProblem(); else renderCard();
+}
+function renderTypes() {
+  const row = t => {
+    const c = S.tally[t.id], g = GROUPS.find(g => g.ids.includes(t.id));
+    const bar = g.shared ? '' : `<span class="w"><span class="bar"><i style="width:${PTS[t.id] / 16 * 100}%"></i></span><span class="pc">${pct(t.id)}% of quiz</span></span>`;
+    return `<button class="ty" data-t="${t.id}" aria-current="${!S.mix && t.id === S.type}"><span class="n">${t.name}</span><span class="s">${t.sub}</span>${bar}${c ? `<span class="c">✓ ${c.n}</span>` : ''}</button>`;
+  };
+  const tot = Object.values(S.tally).reduce((s, c) => s + c.n, 0);
+  $('#types').innerHTML = `<button class="ty mix" data-mix="1" aria-current="${S.mix}"><span class="n">Mixed quiz practice</span><span class="s">Problems come up as often as they count on the quiz</span>${tot ? `<span class="c">✓ ${tot}</span>` : ''}</button>` +
+    GROUPS.map(g => `<div class="grp"><h3>${g.name}</h3>${g.note ? `<p class="gn">${g.note}</p>` : ''}${g.ids.map(id => row(POLY_TYPES.find(t => t.id === id))).join('')}</div>`).join('');
+}
+function newProblem() {
+  if (S.mix) S.type = weightedType();
+  S.seed = 1 + Math.floor(Math.random() * 2e9);
+  Object.assign(S, { vals: {}, hints: 0, tries: 0, sol: false, done: false, missed: false });
+  prob = makeProblem(S.type, S.seed);
+  renderCard();
+  const f = $('#card input'); if (f && matchMedia('(min-width: 861px)').matches) f.focus({ preventScroll: true });
+}
+function partHTML(p) {
+  const v = S.vals[p.key];
+  let ctl;
+  if (p.kind === 'choice') ctl = `<div class="seg" role="group" aria-label="${p.key}">${p.options.map(o => `<button data-k="${p.key}" data-v="${o.v}" aria-pressed="${v === o.v}">${o.html}</button>`).join('')}</div>`;
+  else if (p.kind === 'graphs') ctl = `<div class="gopts">${p.options.map(o => `<button data-k="${p.key}" data-v="${o.v}" aria-pressed="${v === o.v}" aria-label="Graph ${o.v}"><b>${o.v}</b>${o.html}</button>`).join('')}</div>`;
+  else {
+    ctl = `<input id="in-${p.key}" data-k="${p.key}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${p.ph || PH[p.kind]}" value="${(v || '').replace(/"/g, '&quot;')}">`;
+    if (p.kind === 'expr') ctl += `<div class="pv" id="pv-${p.key}" aria-live="polite"></div>`;
+    if (p.kind === 'interval') ctl += `<div class="keys">${[['∞', '∞'], ['−∞', '-∞'], ['∪', ' ∪ '], ['[', '['], [']', ']'], ['(', '('], [')', ')']].map(([l, i]) => `<button data-ins="${i}" data-k="${p.key}" aria-label="insert ${l}">${l}</button>`).join('')}</div>`;
+  }
+  return `<div class="part"><div class="lab">${p.label}${p.hint ? `<small>${p.hint}</small>` : ''}</div><div class="ctl">${ctl}<div class="fb" id="fb-${p.key}"></div></div></div>`;
+}
+function renderCard() {
+  const t = typeDef(), card = $('#card'); if (!card) return;
+  const nh = prob.hints.length;
+  card.innerHTML = `<div class="head"><div>${S.mix ? '<p class="kick">Mixed quiz practice</p>' : ''}<h2>${t.name}</h2><p>${t.sub} · like ${t.ref} · <span class="pill${PTS[t.id] >= 6 ? ' big' : ''}">${GROUPS.find(g => g.ids.includes(t.id)).shared ? 'building block' : pct(t.id) + '% of the quiz'}</span></p></div><button class="btn" id="new">New problem</button></div>
+  <div class="prompt">${prob.prompt}</div>
+  ${prob.graph ? `<div class="gwrap">${prob.graph}</div>` : ''}
+  <div class="parts">${prob.parts.map(partHTML).join('')}</div>
+  <div class="acts"><button class="btn pri" id="check">Check</button><button class="btn" id="hint" ${S.hints >= nh ? 'disabled' : ''}>Hint (${S.hints} of ${nh})</button><button class="btn" id="showsol" ${canSol() ? '' : 'disabled'}>Show solution</button>${canSol() ? '' : '<span class="note">The solution unlocks after you check once.</span>'}</div>
+  <div class="result" id="result" aria-live="polite"></div>
+  <div class="box hints" id="hintbox" ${S.hints ? '' : 'hidden'}><h4>Hints</h4><ol>${prob.hints.slice(0, S.hints).map(h => `<li>${h}</li>`).join('')}</ol></div>
+  <div class="box sol" id="solbox" ${S.sol ? '' : 'hidden'}><h4>Solution</h4>${prob.sol}</div>
+  <details class="how"><summary>How to type answers</summary><table>
+  <tr><td>x²</td><td><code>x^2</code></td></tr><tr><td>⅓</td><td><code>1/3</code></td></tr>
+  <tr><td>Factored form</td><td><code>-1/3(x+2)^2(x-1)</code></td></tr>
+  <tr><td>Several answers</td><td><code>-2, 0, 5</code></td></tr>
+  <tr><td>∞ and ∪</td><td><code>inf</code> and <code>U</code>, like <code>(-inf, 2] U [5, inf)</code></td></tr></table></details>`;
+  prob.parts.filter(p => p.kind === 'expr').forEach(p => preview(p.key));
+  if (S.done) showResult(true);
+  typeset(card);
+}
+function canSol() { return S.tries > 0 || S.hints >= prob.hints.length || S.sol; }
+function preview(k) {
+  const el = $('#pv-' + k); if (!el) return;
+  const v = S.vals[k] || '';
+  if (!v.trim()) { el.textContent = ''; return; }
+  try { const n = parseExpr(v); el.innerHTML = 'You typed: ' + M(nodeTex(n)); typeset(el); }
+  catch (e) { el.textContent = ''; }
+}
+function setFb(k, r) {
+  const el = $('#fb-' + k), inp = $('#in-' + k);
+  if (!el) return;
+  if (!r) { el.className = 'fb'; el.innerHTML = ''; if (inp) inp.className = ''; return; }
+  el.className = 'fb ' + (r.ok ? 'ok' : 'bad');
+  el.innerHTML = r.ok ? '✓ Correct' : r.msg;
+  if (inp) inp.className = r.ok ? 'ok' : 'bad';
+  typeset(el);
+}
+function showResult(ok) {
+  const el = $('#result');
+  el.className = 'result ' + (ok ? 'ok' : 'bad');
+  el.innerHTML = ok ? `<span>Correct! Nice work.</span><button class="btn go" id="next">Next problem →</button>` : '<span>Not yet. Fix the parts marked in red.</span>';
+}
+function check() {
+  S.tries++;
+  let all = true;
+  for (const p of prob.parts) {
+    const v = S.vals[p.key];
+    if (v == null || String(v).trim() === '') { setFb(p.key, { ok: false, msg: 'Answer this part.' }); all = false; continue; }
+    const r = p.check(v); setFb(p.key, r); if (!r.ok) all = false;
+  }
+  if (all && !S.done) {
+    S.done = true;
+    const c = S.tally[S.type] || (S.tally[S.type] = { n: 0 }); c.n++;
+    renderTypes();
+  }
+  if (!all) S.missed = true;
+  showResult(all);
+  const sb = $('#showsol'); if (sb) { sb.disabled = false; const nt = sb.nextElementSibling; if (nt && nt.classList.contains('note')) nt.remove(); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.u) { S.unit = b.dataset.u; render(); return; }
+  if (b.dataset.mix) { if (!S.mix) { S.mix = true; renderTypes(); newProblem(); } $('#card').scrollIntoView({ block: 'nearest' }); return; }
+  if (b.dataset.t) { if (S.mix || b.dataset.t !== S.type) { S.mix = false; S.type = b.dataset.t; renderTypes(); newProblem(); } $('#card').scrollIntoView({ block: 'nearest' }); return; }
+  if (b.dataset.ins) { const inp = $('#in-' + b.dataset.k); const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s; inp.value = inp.value.slice(0, s) + b.dataset.ins + inp.value.slice(en); inp.focus(); const c = s + b.dataset.ins.length; inp.setSelectionRange(c, c); inp.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  if (b.dataset.k && b.dataset.v) { S.vals[b.dataset.k] = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); setFb(b.dataset.k, null); return; }
+  switch (b.id) {
+    case 'new': case 'next': newProblem(); break;
+    case 'check': check(); break;
+    case 'hint': {
+      if (S.hints < prob.hints.length) S.hints++;
+      const box = $('#hintbox'); box.hidden = false;
+      box.querySelector('ol').innerHTML = prob.hints.slice(0, S.hints).map(h => `<li>${h}</li>`).join('');
+      typeset(box);
+      b.textContent = `Hint (${S.hints} of ${prob.hints.length})`; if (S.hints >= prob.hints.length) { b.disabled = true; const sb = $('#showsol'); sb.disabled = false; const nt = sb.nextElementSibling; if (nt && nt.classList.contains('note')) nt.remove(); }
+      break;
+    }
+    case 'showsol': S.sol = true; const sb = $('#solbox'); sb.hidden = false; typeset(sb); sb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); break;
+  }
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  S.vals[k] = e.target.value; setFb(k, null);
+  if (e.target.id === 'in-' + k) preview(k);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#card input')) { e.preventDefault(); check(); } });
+addEventListener('load', () => typeset(document.body));
+
+window.claude?.hot?.snapshot?.(() => S);
+function start(d) {
+  if (d && d.seed && d.type && POLY_TYPES.some(t => t.id === d.type)) { S = Object.assign(S, d); prob = makeProblem(S.type, S.seed); }
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
