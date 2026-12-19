@@ -47,6 +47,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 20px 40px}
 .ty.mix[aria-current=true] .s,.ty.mix[aria-current=true] .c{color:#fff;opacity:.92}
 .grp{display:flex;flex-direction:column;gap:4px;margin-top:12px}
 .grp h3{margin:0 0 2px 12px}
+.gn.src{margin-top:14px;font-style:italic}
 .gn{margin:-2px 12px 4px;font-size:13px;color:var(--muted);line-height:1.35}
 .kick{margin:0 0 2px!important;font-size:13px!important;font-weight:700;color:var(--accent)!important}
 .pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--panel);color:var(--muted)}
@@ -320,13 +321,14 @@ function parseNum(s) {
   return NaN;
 }
 function tokenize(s) {
-  s = clean(s).replace(/\[|\{/g, '(').replace(/\]|\}/g, ')');
+  s = clean(s).replace(/\[|\{/g, '(').replace(/\]|\}/g, ')').replace(/sqrt|rad/gi, '√');
   const toks = []; let i = 0;
   while (i < s.length) {
     const c = s[i];
     if (/\s/.test(c)) { i++; continue; }
     if (/[0-9.]/.test(c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if ((t.match(/\./g) || []).length > 1 || t === '.') throw `"${t}" isn't a number I can read.`; toks.push({ t: 'n', v: parseFloat(t) }); i = j; continue; }
     if (c === 'x') { toks.push({ t: 'x' }); i++; continue; }
+    if (c === '√') { toks.push({ t: 'sqrt' }); i++; continue; }
     if ('+-*/^()'.includes(c)) { toks.push({ t: c }); i++; continue; }
     throw `I don't understand "${c}". Use x, numbers, + − * / ^ and parentheses.`;
   }
@@ -342,7 +344,7 @@ function parseExpr(s) {
     for (;;) {
       const p = peek(); if (!p) break;
       if (p.t === '*' || p.t === '/') { k++; n = { t: p.t, a: n, b: unary() }; }
-      else if (p.t === 'n' || p.t === 'x' || p.t === '(') n = { t: '*', a: n, b: power(), imp: true };
+      else if (p.t === 'n' || p.t === 'x' || p.t === '(' || p.t === 'sqrt') n = { t: '*', a: n, b: power(), imp: true };
       else break;
     }
     return n;
@@ -355,6 +357,7 @@ function parseExpr(s) {
     if (!p) throw 'Your answer seems to stop in the middle.';
     if (p.t === 'n') { k++; return { t: 'n', v: p.v }; }
     if (p.t === 'x') { k++; return { t: 'x' }; }
+    if (p.t === 'sqrt') { k++; return { t: 'sqrt', a: atom() }; }
     if (p.t === '(') { k++; const e = expr(); if (!eat(')')) throw 'A closing parenthesis ) is missing.'; return { t: 'paren', a: e }; }
     if (p.t === ')') throw 'There is an extra closing parenthesis ).';
     throw `Something is missing before "${p.t}".`;
@@ -369,6 +372,7 @@ function evalN(n, x) {
     case '+': return evalN(n.a, x) + evalN(n.b, x); case '-': return evalN(n.a, x) - evalN(n.b, x);
     case '*': return evalN(n.a, x) * evalN(n.b, x); case '/': return evalN(n.a, x) / evalN(n.b, x);
     case '^': return Math.pow(evalN(n.a, x), evalN(n.b, x)); case 'neg': return -evalN(n.a, x);
+    case 'sqrt': return Math.sqrt(evalN(n.a, x));
   }
 }
 function hasX(n) { return n.t === 'x' || (n.a && hasX(n.a)) || (n.b && hasX(n.b)) || false; }
@@ -377,6 +381,7 @@ function toPoly(n) {
   const add = (a, b) => { const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) r.push((a[i] || 0) + (b[i] || 0)); return r; };
   const mul = (a, b) => { const r = new Array(a.length + b.length - 1).fill(0); a.forEach((u, i) => b.forEach((v, j) => { r[i + j] += u * v; })); return r; };
   function go(n) {
+    if (!hasX(n)) return [evalN(n, 0)];
     switch (n.t) {
       case 'n': return [n.v]; case 'x': return [0, 1]; case 'paren': return go(n.a);
       case '+': { const a = go(n.a), b = go(n.b); return a && b && add(a, b); }
@@ -384,6 +389,7 @@ function toPoly(n) {
       case 'neg': { const a = go(n.a); return a && a.map(v => -v); }
       case '*': { const a = go(n.a), b = go(n.b); return a && b && mul(a, b); }
       case '/': { if (hasX(n.b)) return null; const a = go(n.a), c = evalN(n.b, 0); return a && c ? a.map(v => v / c) : null; }
+      case 'sqrt': return null;
       case '^': { if (hasX(n.b)) return null; const e = evalN(n.b, 0); if (!Number.isInteger(e) || e < 0 || e > 14) return null; const a = go(n.a); if (!a) return null; let r = [1]; for (let i = 0; i < e; i++) r = mul(r, a); return r; }
     }
   }
@@ -398,6 +404,7 @@ function nodeTex(n) {
     case '+': return nodeTex(n.a) + '+' + nodeTex(n.b);
     case '-': return nodeTex(n.a) + '-' + nodeTex(n.b);
     case 'neg': return '-' + nodeTex(n.a);
+    case 'sqrt': return '\\sqrt{' + nodeTex(n.a.t === 'paren' ? n.a.a : n.a) + '}';
     case '*': return nodeTex(n.a) + (n.imp ? '' : '\\cdot ') + nodeTex(n.b);
     case '/': { const u = n.a.t === 'paren' ? n.a.a : n.a, v = n.b.t === 'paren' ? n.b.a : n.b; return '\\frac{' + nodeTex(u) + '}{' + nodeTex(v) + '}'; }
     case '^': { const e = n.b.t === 'paren' ? n.b.a : n.b; return '{' + nodeTex(n.a) + '}^{' + nodeTex(e) + '}'; }
@@ -775,6 +782,22 @@ function buildFactor(subs) {
       hint2 = 'After the GCF, the trinomial left over factors into two matching binomials, so it\'s a perfect square.';
       break;
     }
+    case 'gcfdos2': {
+      const k = R.int(2, 5), m = R.int(2, 7);
+      F = Fx(k, [L(1, -m), L(1, m)]);
+      steps = [`GCF: ${M(k + '(x^{2} - ' + m * m + ')')}`, `Difference of squares: ${M('x^{2} - ' + m * m + ' = (x - ' + m + ')(x + ' + m + ')')}`];
+      hint2 = 'After the GCF, look for a difference of squares: A² − B² = (A − B)(A + B).';
+      break;
+    }
+    case 'tri': case 'gcftri2': {
+      const k = sub === 'tri' ? 1 : R.int(2, 4);
+      let r, t; do { r = R.nz(-8, 8); t = R.nz(-8, 8); } while (r === t || r === -t);
+      F = Fx(k, [L(1, -r), L(1, -t)]);
+      const tri = polyTex([new Q(r * t), new Q(-(r + t)), new Q(1)]);
+      steps = [...(k > 1 ? [`GCF: ${M(k + '(' + tri + ')')}`] : []), `Two numbers that multiply to ${r * t} and add to ${-(r + t)}: ${-r} and ${-t}.`];
+      hint2 = k > 1 ? 'Pull out the GCF, then find two numbers that multiply to c and add to b.' : 'Find two numbers that multiply to c and add to b.';
+      break;
+    }
     case 'gcftri': {
       const k = R.pick([1, 2, 3, 4, 5]), n = R.pick([1, 2]);
       let r, s; do { r = R.nz(-6, 6); s = R.nz(-6, 6); } while (r === s || r === -s);
@@ -816,9 +839,9 @@ function genSolve() {
 }
 
 /* 8. polynomial inequalities */
-function genIneq() {
+function genIneq(subs) {
   for (;;) {
-    const sub = R.pick(['quad', 'cubic', 'double', 'gcfcubic']);
+    const sub = R.pick(subs || ['quad', 'cubic', 'double', 'gcfcubic']);
     let F, showExpanded = false;
     if (sub === 'quad') { let r1, r2; do { r1 = R.int(-6, 6); r2 = R.int(-6, 6); } while (r1 >= r2 || r1 === -r2 && R.r() < 0.5); F = Fx(1, [{ f: lin(1, -r1), m: 1 }, { f: lin(1, -r2), m: 1 }]); showExpanded = true; }
     else if (sub === 'cubic') { const rs = R.shuffle([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]).slice(0, 3).sort((a, b) => a - b); F = Fx(1, rs.map(r => ({ f: lin(1, -r), m: 1 }))); }
@@ -861,11 +884,344 @@ const POLY_TYPES = [
   { id: 'write', name: 'Write the equation', sub: 'from a graph', ref: 'HW 4 #16–17', gen: genWrite },
   { id: 'factor', name: 'Factor completely', sub: 'GCF, ac method, grouping, squares', ref: 'HW 4 #21–28', gen: genFactor },
   { id: 'solve', name: 'Solve by factoring', sub: 'find all solutions', ref: 'HW 4 #29–30', gen: genSolve },
-  { id: 'ineq', name: 'Polynomial inequalities', sub: 'interval notation', ref: 'HW 4 #18–20', gen: genIneq }
+  { id: 'ineq', name: 'Polynomial inequalities', sub: 'interval notation', ref: 'HW 4 #18–20', gen: () => genIneq() }
 ];
-function makeProblem(typeId, seed) { RNG = mulberry32(seed); const T = POLY_TYPES.find(t => t.id === typeId); const p = T.gen(); RNG = Math.random; return p; }
 
-if (typeof module !== 'undefined') module.exports = { POLY_TYPES, makeProblem, parseExpr, parseIntervals, parseList, factoredIssue, evalN, toPoly, curveFits };
+
+
+/* =================== Unit 3: Quadratics =================== */
+
+/* ---------- extra checkers ---------- */
+function dedupe(a, tol = 1e-6) { const o = []; a.forEach(v => { if (!o.some(u => Math.abs(u - v) < tol)) o.push(v); }); return o; }
+function splitPM(t) { t = t.replace(/\+\/-|\+-|-\+|±/g, '±'); if (!t.includes('±')) return [t]; return [t.replace('±', '+'), t.replace('±', '-')]; }
+function hasDecimal(n) { return (n.t === 'n' && !Number.isInteger(n.v)) || (n.a && hasDecimal(n.a)) || (n.b && hasDecimal(n.b)) || false; }
+function radicalNote(n) {
+  if (n.t === 'sqrt') {
+    const v = evalN(n.a, 0);
+    if (Number.isInteger(v)) for (let s = Math.floor(Math.sqrt(v)); s > 1; s--) if (v % (s * s) === 0) return `You can simplify √${v} = ${s}√${v / (s * s)}.`;
+  }
+  return (n.a && radicalNote(n.a)) || (n.b && radicalNote(n.b)) || null;
+}
+const EXACT_MSG = 'Those are close, but give exact answers. Use sqrt( ) and fractions, not rounded decimals.';
+function exactListCheck(targets) {
+  const T = dedupe(targets);
+  return v => {
+    const items = clean(v).split(/,|;|\bor\b|\band\b/).map(t => t.trim().replace(/^x\s*=\s*/, '')).filter(Boolean);
+    if (!items.length) return no('Type your answers, separated by commas.');
+    const vals = []; let note = null;
+    for (const it of items) for (const e of splitPM(it)) {
+      let n; try { n = parseExpr(e); } catch (err) { return no(err); }
+      if (hasX(n)) return no('Your answers should be numbers, with no x in them.');
+      note = note || radicalNote(n);
+      vals.push(evalN(n, 0));
+    }
+    if (vals.some(x => !isFinite(x))) return no('One of your answers isn\'t a real number. Check what\'s under the square root.');
+    const S = dedupe(vals);
+    const match = tol => T.every(t => S.some(s => Math.abs(s - t) < tol)) && S.every(s => T.some(t => Math.abs(s - t) < tol));
+    if (match(1e-7)) return note ? { ok: true, msg: note } : OK;
+    if (match(0.011)) return no(EXACT_MSG);
+    if (S.length < T.length && S.every(s => T.some(t => Math.abs(s - t) < 0.011))) return no('There are two solutions. Remember the ± in the formula.');
+    return no('Not quite. Check your a, b and c, then b² − 4ac, then the signs in −b ± √(b² − 4ac).');
+  };
+}
+function parsePoints(s) {
+  s = clean(s); const re = /\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)/g; const pts = []; let m;
+  while ((m = re.exec(s))) { const x = parseNum(m[1]), y = parseNum(m[2]); if (isNaN(x) || isNaN(y)) throw `I couldn't read (${m[1]}, ${m[2]}).`; pts.push([x, y]); }
+  if (!pts.length) throw 'Write points with parentheses, like (2, -3).';
+  return pts;
+}
+function pointsCheck(targets, { single = false, swapMsg = true, xMsg } = {}) {
+  return v => {
+    let P; try { P = parsePoints(v); } catch (e) { return no(e); }
+    const eq = (p, q) => Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6;
+    const S = []; P.forEach(p => { if (!S.some(q => eq(p, q))) S.push(p); });
+    if (S.length === targets.length && targets.every(t => S.some(p => eq(p, t)))) return OK;
+    if (single && S.length > 1) return no('Give just one point, the vertex.');
+    if (swapMsg && targets.every(t => S.some(p => eq(p, [t[1], t[0]])))) return no('Write points as (x, y), with x first.');
+    const xsRight = targets.every(t => S.some(p => Math.abs(p[0] - t[0]) < 1e-6));
+    if (xsRight && S.length === targets.length) return no(xMsg || 'Your x-values are right. Plug each one back into an equation to get its y-value.');
+    if (S.length < targets.length && S.every(p => targets.some(t => eq(p, t)))) return no(`There ${targets.length - S.length === 1 ? 'is another point' : 'are more points'}.`);
+    if (single && targets.some(t => S.some(p => Math.abs(p[0] + t[0]) < 1e-6 && t[0] !== 0))) return no('Check the sign of your x-coordinate. x = −b/(2a): watch the negative.');
+    return no(single ? 'Not quite. Find x with −b/(2a), then plug it in to get y.' : 'Not quite. Set the two equations equal to each other and solve for x first.');
+  };
+}
+function numCheckTol(target, tol, wrong) {
+  return v => { const x = parseNum(v); if (isNaN(x)) return no('Enter a number.'); return Math.abs(x - target) <= tol ? OK : no(typeof wrong === 'function' ? wrong(x) : wrong); };
+}
+function listCheckTol(targets, tol, extra) {
+  return v => {
+    let L; try { L = parseList(v); } catch (e) { return no(e); }
+    const S = dedupe(L, tol);
+    if (S.length === targets.length && targets.every(t => S.some(s => Math.abs(s - t) <= tol))) return OK;
+    const m = extra && extra(S); if (m) return no(m);
+    return no('Not quite. Set the equation equal to that value, move everything to one side, and use the quadratic formula.');
+  };
+}
+const UPDOWN = [{ v: 'up', html: 'up' }, { v: 'down', html: 'down' }];
+const MAXMIN = [{ v: 'max', html: 'max' }, { v: 'min', html: 'min' }];
+const qpoly = (a, b, c) => [new Q(c), new Q(b), Q.of(a)];
+function vertexTex(a, h, k) {
+  a = Q.of(a);
+  const pre = a.eq(1) ? '' : a.eq(-1) ? '-' : a.tex();
+  const inner = h === 0 ? 'x^{2}' : '(x ' + (h > 0 ? '- ' + h : '+ ' + -h) + ')^{2}';
+  return pre + inner + (k === 0 ? '' : k > 0 ? ' + ' + k : ' - ' + -k);
+}
+function vertexTxt(a, h, k) {
+  a = Q.of(a);
+  const pre = a.eq(1) ? '' : a.eq(-1) ? '-' : a.d === 1 ? a.txt() : '(' + a.txt() + ')';
+  const inner = h === 0 ? 'x^2' : '(x' + (h > 0 ? '-' + h : '+' + -h) + ')^2';
+  return pre + inner + (k === 0 ? '' : k > 0 ? '+' + k : '-' + -k);
+}
+const pt = (x, y) => `(${new QD(x).tex()}, ${new QD(y).tex()})`;
+
+/* ---------- 1. features of a parabola ---------- */
+function genQFeatures() {
+  let a, b, c, h, k, roots = null;
+  if (R.r() < 0.55) {
+    let r1, r2; do { r1 = R.int(-7, 6); r2 = R.int(-6, 7); } while (r1 >= r2 || (r1 + r2) % 2);
+    a = R.pick([1, 1, 1, -1]); b = -a * (r1 + r2); c = a * r1 * r2; roots = [r1, r2];
+    h = (r1 + r2) / 2; k = a * (h - r1) * (h - r2);
+  } else {
+    do { a = R.pick([2, -2, 3, -3, -1, 4, -4]); h = R.nz(-3, 3); b = -2 * a * h; c = R.nz(-9, 9); k = c - a * h * h; } while (Math.abs(k) > 15 || k === 0);
+  }
+  const name = 'y', up = a > 0, p = qpoly(a, b, c);
+  const parts = [
+    { key: 'op', label: 'Opens', kind: 'choice', options: UPDOWN, ans: up ? 'up' : 'down', check: v => v === (up ? 'up' : 'down') ? OK : no('Look at the sign of a, the number in front of x². Positive opens up; negative opens down.') },
+    { key: 'vx', label: 'Vertex', kind: 'point', ans: `(${h}, ${k})`, check: pointsCheck([[h, k]], { single: true, xMsg: 'Your x-coordinate is right. Plug it back into the equation to get y.' }) },
+    { key: 'mm', label: 'The vertex is a', kind: 'choice', options: MAXMIN, ans: up ? 'min' : 'max', check: v => v === (up ? 'min' : 'max') ? OK : no('A parabola that opens up has its lowest point (a min) at the vertex. One that opens down has a max.') }
+  ];
+  if (roots) parts.push({ key: 'xi', label: 'x-intercepts', hint: 'x-values, separated by commas', kind: 'list', ans: roots.join(', '), check: listCheck(roots) });
+  return {
+    prompt: `Answer each question about this parabola.${MD('y = ' + polyTex(p))}`,
+    parts,
+    hints: [
+      'The sign of a (the number in front of x²) tells you whether it opens up or down.',
+      `The vertex's x-coordinate is ${M('x = -\\frac{b}{2a}')}. Here a = ${fmtNum(a)} and b = ${fmtNum(b)}.`,
+      `Put that x back into the equation to get y.${roots ? ' For the x-intercepts, factor and set each factor equal to 0.' : ''}`
+    ],
+    sol: `<p>a = ${fmtNum(a)}, so it opens ${up ? 'up and the vertex is a min' : 'down and the vertex is a max'}.</p><p>${M('x = -\\dfrac{b}{2a} = -\\dfrac{' + b + '}{2(' + a + ')} = ' + h)}</p><p>${M('y = ' + k)}, so the vertex is ${M(pt(h, k))}.</p>${roots ? `<p>Factor: ${M(Ftex(Fx(a, [{ f: lin(1, -roots[0]), m: 1 }, { f: lin(1, -roots[1]), m: 1 }])) + ' = 0')}, so the x-intercepts are ${M('x = ' + roots[0] + ',\\ ' + roots[1])}.</p>` : ''}`
+  };
+}
+
+/* ---------- 2. graph a parabola ---------- */
+function parFits(a, h, k) { return Math.abs(h) <= 4.5 && Math.abs(k) <= 9 && Math.abs(a) * 1 <= 12; }
+function genQGraph() {
+  for (;;) {
+    let r1, r2; do { r1 = R.int(-5, 4); r2 = R.int(-4, 5); } while (r1 >= r2 || (r1 + r2) % 2);
+    const a = R.pick([1, -1, 1, -1, 2, -2, new Q(1, 2), new Q(-1, 2)]), A = Q.of(a);
+    const h = (r1 + r2) / 2, k = A.v * (h - r1) * (h - r2);
+    if (!parFits(A.v, h, k) || Math.abs(k) < 1 || !Number.isInteger(k)) continue;
+    const fn = x => A.v * (x - h) ** 2 + k;
+    const cands = [
+      { a: -A.v, h, k, why: 'That graph opens the wrong way. Check the sign of a.' },
+      { a: A.v, h: -h, k, why: 'Check the vertex. Its x-coordinate is −b/(2a); watch the sign.' },
+      { a: A.v * 2, h, k, why: 'Right vertex, but check the shape. Plot one more point, like the x-intercepts.' },
+      { a: A.v / 2, h, k, why: 'Right vertex, but check the shape. Plot one more point, like the x-intercepts.' },
+      { a: A.v, h, k: -k, why: 'Check the y-coordinate of the vertex. Plug the x-coordinate back in.' }
+    ];
+    const fns = [fn], opts = [];
+    for (const c of R.shuffle(cands)) {
+      if (!parFits(c.a, c.h, c.k)) continue;
+      const g = x => c.a * (x - c.h) ** 2 + c.k;
+      if (fns.some(f => [-5, -3, -1.5, -0.5, 0.5, 1.5, 3, 5].every(x => { const u = f(x), w = g(x); return (Math.abs(u) > 10 && Math.abs(w) > 10 && u * w > 0) || Math.abs(u - w) < 0.6; }))) continue;
+      fns.push(g); opts.push({ fn: g, why: c.why });
+      if (opts.length === 3) break;
+    }
+    if (opts.length < 3) continue;
+    const all = R.shuffle([{ fn, why: null }, ...opts]), letters = ['A', 'B', 'C', 'D'];
+    const correct = letters[all.findIndex(o => o.why === null)];
+    const b = -2 * A.v * h, c = A.v * h * h + k;
+    const p = [new Q(Math.round(c * 2), 2), new Q(Math.round(b * 2), 2), A];
+    return {
+      prompt: `Find the vertex and x-intercepts, then choose the graph.${MD('y = ' + polyTex(p))}`,
+      parts: [
+        { key: 'vx', label: 'Vertex', kind: 'point', ans: `(${h}, ${k})`, check: pointsCheck([[h, k]], { single: true, xMsg: 'Your x-coordinate is right. Plug it back into the equation to get y.' }) },
+        { key: 'xi', label: 'x-intercepts', hint: 'x-values, separated by commas', kind: 'list', ans: `${r1}, ${r2}`, check: listCheck([r1, r2]) },
+        { key: 'gr', label: 'Which graph?', kind: 'graphs', options: all.map((o, i) => ({ v: letters[i], html: graphSVG(o.fn, { small: true }) })), ans: correct, check: v => v === correct ? OK : no(all[letters.indexOf(v)].why) }
+      ],
+      hints: ['Find the vertex first: x = −b/(2a), then plug in to get y.', 'For the x-intercepts, set y = 0 and factor. Pull out a GCF first if there is one.', 'Check the sign of a for the direction, then pick the graph that goes through your vertex and x-intercepts.'],
+      sol: `<p>${M('x = -\\dfrac{b}{2a} = ' + h)}, and plugging in gives ${M('y = ' + k)}. Vertex ${M(pt(h, k))}, a ${A.v > 0 ? 'min' : 'max'}.</p><p>${M(polyTex(p) + ' = ' + Ftex(Fx(A, [{ f: lin(1, -r1), m: 1 }, { f: lin(1, -r2), m: 1 }])) + ' = 0')}, so ${M('x = ' + r1 + ',\\ ' + r2)}.</p><p>The answer is graph ${correct}.</p>${graphSVG(fn, { dots: [[h, k], [r1, 0], [r2, 0]] })}`
+    };
+  }
+}
+
+/* ---------- 3. write the equation of a parabola ---------- */
+function genQWrite() {
+  if (R.r() < 0.55) {
+    let h, k, a, x0, y0;
+    do { h = R.nz(-4, 4); k = R.int(-6, 6); a = R.pick([1, -1, 2, -2, 3, -3, 4, -4]); x0 = R.r() < 0.5 ? 0 : h + R.pick([1, 2, -1, -2, 3]); y0 = a * (x0 - h) ** 2 + k; } while (Math.abs(y0) > 40 || x0 === h);
+    const fn = x => a * (x - h) ** 2 + k, d = (x0 - h) ** 2;
+    return {
+      prompt: `Write an equation for the parabola. The vertex is ${M(pt(h, k))}, and the parabola passes through the point ${M(pt(x0, y0))}.`,
+      parts: [{ key: 'eq', label: 'y =', kind: 'expr', ph: 'e.g. 2(x+1)^2-3', ans: vertexTxt(a, h, k), check: exprCheck(fn, (n, f) => {
+        const g = x => f(x) - k;
+        if (Math.abs(f(h) - k) < 1e-6 && TESTX.every(x => Math.abs(g(x) / (fn(x) - k) - g(TESTX[0]) / (fn(TESTX[0]) - k)) < 1e-6)) return `Your vertex is right, but a is off. Plug in the point ${pt(x0, y0)} and solve for a.`;
+        if (Math.abs(f(-h) - k) < 1e-6) return `Check the sign inside the parentheses. A vertex at x = ${fmtNum(h)} means (x ${h > 0 ? '− ' + h : '+ ' + -h}).`;
+        return 'Start with vertex form, y = a(x − h)² + k. Put in the vertex, then use the point to find a.';
+      }) }],
+      hints: [`Use vertex form: ${M('y = a(x - h)^{2} + k')}.`, `With this vertex: ${M('y = a' + vertexTex(1, h, k))}. Now find a.`, `Plug in the point ${M(pt(x0, y0))}: ${M(y0 + ' = a \\cdot ' + d + (k ? (k > 0 ? ' + ' + k : ' - ' + -k) : ''))}. Solve for a.`],
+      sol: `<p>${M(y0 + ' = a(' + x0 + (h > 0 ? ' - ' + h : ' + ' + -h) + ')^{2}' + (k ? (k > 0 ? ' + ' + k : ' - ' + -k) : ''))}, so ${M(y0 - k + ' = ' + d + 'a')} and ${M('a = ' + a)}.</p><p>${M('y = ' + vertexTex(a, h, k))}</p>`
+    };
+  }
+  const Lw = R.pick([4, 6, 8, 10, 12]), H = R.pick([3, 4, 5, 6, 8, 9, 10, 12]);
+  const a = new Q(-4 * H, Lw * Lw), h = Lw / 2, fn = x => a.v * x * (x - Lw);
+  const who = R.pick(['An Angry Bird', 'A ball', 'A frog', 'A water balloon']);
+  return {
+    prompt: `Write an equation for the parabola. ${who} starts at ${M('(0, 0)')}, reaches a maximum height of ${H}, and lands at ${M('(' + Lw + ', 0)')}.`,
+    parts: [{ key: 'eq', label: 'y =', kind: 'expr', ph: 'e.g. -1/2(x-4)^2+8', ans: vertexTxt(a, h, H), check: exprCheck(fn, (n, f) => {
+      if (Math.abs(f(0)) < 1e-6 && Math.abs(f(Lw)) < 1e-6) return `Your zeros are right, but the height is off. The vertex (${h}, ${H}) must be on the graph. Use it to find a.`;
+      if (Math.abs(f(h) - H) < 1e-6) return 'Your vertex is right, but the parabola should also pass through (0, 0). Use that point to find a.';
+      return 'The highest point is the vertex. It\'s halfway between where it starts and where it lands.';
+    }) }],
+    hints: [`The maximum is the vertex. It's halfway between x = 0 and x = ${Lw}, so the vertex is ${M(pt(h, H))}.`, `Vertex form: ${M('y = a(x - ' + h + ')^{2} + ' + H)}.`, `Plug in the starting point ${M('(0, 0)')}: ${M('0 = a \\cdot ' + h * h + ' + ' + H)}. Solve for a.`],
+    sol: `<p>Vertex ${M(pt(h, H))}. ${M('0 = a(0 - ' + h + ')^{2} + ' + H)}, so ${M(h * h + 'a = ' + -H)} and ${M('a = ' + a.tex())}.</p><p>${M('y = ' + vertexTex(a, h, H))}</p><p class="small">The factored form ${M('y = ' + Ftex(Fx(a, [{ f: lin(1, 0), m: 1 }, { f: lin(1, -Lw), m: 1 }])))} is also correct.</p>`
+  };
+}
+
+/* ---------- 4–5. factoring and solving by factoring ---------- */
+function genQFactor() {
+  const B = buildFactor(['gcfdos2', 'ac', 'tri', 'ac', 'gcftri2', 'dos', 'tri']);
+  const fn = x => P.ev(B.poly, x);
+  return {
+    prompt: `Factor completely.${MD(polyTex(B.poly))}`,
+    parts: [{ key: 'fac', label: 'Factored', kind: 'expr', ph: 'e.g. 2(x-6)(x+6)', ans: Ftxt(B.F), check: v => {
+      let n; try { n = parseExpr(v); } catch (e) { return no(e); }
+      if (!sameFn(x => evalN(n, x), fn)) return no('That doesn\'t multiply back out to the original. Check your signs and numbers.');
+      const issue = factoredIssue(n);
+      return issue ? no('Close! It\'s equivalent, but not factored completely. ' + issue) : OK;
+    } }],
+    hints: ['Step 1, always: is there a GCF? Pull it out first.', B.hint2, 'Multiply your answer back out to check it.'],
+    sol: `<ol>${B.steps.map(s => `<li>${s}</li>`).join('')}</ol><p>${M(polyTex(B.poly) + ' = ' + Ftex(B.F))}</p>`
+  };
+}
+function genQSolve() {
+  if (R.r() < 0.5) {
+    let r, t; do { r = R.nz(-9, 9); t = R.nz(-9, 9); } while (r === t || Math.abs(r * t) > 60);
+    const sum = r + t, prod = r * t, form = R.int(0, 1);
+    const eq = form === 0 ? 'x^{2} = ' + polyTex([new Q(-prod), new Q(sum)]) : polyTex([new Q(0), new Q(-sum), new Q(1)]) + ' = ' + -prod;
+    if (sum === 0 && form === 1) return genQSolve();
+    const F = Fx(1, [{ f: lin(1, -r), m: 1 }, { f: lin(1, -t), m: 1 }]);
+    return {
+      prompt: `Solve by factoring.${MD(eq)}`,
+      parts: [{ key: 'sol', label: 'x =', hint: 'all solutions, separated by commas', kind: 'list', ans: `${r}, ${t}`, check: listCheck([r, t]) }],
+      hints: ['First get everything on one side so the other side is 0.', `You should have ${M(polyTex(Fexpand(F)) + ' = 0')}. Now factor.`, 'Set each factor equal to 0 and solve.'],
+      sol: `<p>${M(polyTex(Fexpand(F)) + ' = 0')}</p><p>${M(Ftex(F) + ' = 0')}</p><p>${M('x = ' + r + ',\\ ' + t)}</p>`
+    };
+  }
+  const B = buildFactor(['ac']);
+  const roots = distinctRootVals(B.F);
+  return {
+    prompt: `Solve by factoring.${MD(polyTex(B.poly) + ' = 0')}`,
+    parts: [{ key: 'sol', label: 'x =', hint: 'all solutions, separated by commas', kind: 'list', ans: roots.map(r => r.txt()).join(', '), check: listCheck(roots.map(r => r.v)) }],
+    hints: ['It\'s already set equal to 0, so factor the left side.', B.hint2, 'Set each factor equal to 0. A factor like (3x + 2) gives x = −2/3.'],
+    sol: `<ol>${B.steps.map(s => `<li>${s}</li>`).join('')}</ol><p>${M(Ftex(B.F) + ' = 0')}</p><p>${M('x = ' + roots.map(r => r.tex()).join(',\\ '))}</p>`
+  };
+}
+
+/* ---------- 6. quadratic formula, exact answers ---------- */
+function genQFormula() {
+  let a, b, c, D;
+  for (;;) { a = R.pick([1, 1, 2, 3]); b = R.nz(-9, 9); c = R.nz(-9, 9); D = b * b - 4 * a * c; if (D > 0 && D <= 200 && !Number.isInteger(Math.sqrt(D))) break; }
+  let s = 1; for (let t = Math.floor(Math.sqrt(D)); t > 1; t--) if (D % (t * t) === 0) { s = t; break; }
+  const d = D / (s * s), g = gcd(gcd(Math.abs(b), s), 2 * a), Bn = -b / g, Sn = s / g, A = 2 * a / g;
+  const rad = (Sn === 1 ? '' : Sn) + '\\sqrt{' + d + '}', radT = (Sn === 1 ? '' : Sn) + 'sqrt(' + d + ')';
+  const top = (Bn === 0 ? '' : Bn + ' ') + '\\pm ' + rad;
+  const ansTex = A === 1 ? top : '\\frac{' + top + '}{' + A + '}';
+  const one = sg => (A === 1 ? (Bn === 0 ? (sg < 0 ? '-' : '') + radT : Bn + (sg < 0 ? '-' : '+') + radT) : '(' + Bn + (sg < 0 ? '-' : '+') + radT + ')/' + A);
+  const roots = [(-b + Math.sqrt(D)) / (2 * a), (-b - Math.sqrt(D)) / (2 * a)];
+  const p = qpoly(a, b, c);
+  return {
+    prompt: `Solve. Give exact answers.${MD(polyTex(p) + ' = 0')}`,
+    parts: [{ key: 'sol', label: 'x =', hint: 'both answers, or use ±', kind: 'exact', ans: one(1) + ', ' + one(-1), check: exactListCheck(roots) }],
+    hints: [`This one doesn't factor, so use the quadratic formula: ${M('x = \\frac{-b \\pm \\sqrt{b^{2} - 4ac}}{2a}')}`, `Here a = ${fmtNum(a)}, b = ${fmtNum(b)}, c = ${fmtNum(c)}. Find ${M('b^{2} - 4ac')} first.`, 'Simplify the square root (pull out perfect squares), then reduce the fraction if every term shares a factor.'],
+    sol: `<p>a = ${fmtNum(a)}, b = ${fmtNum(b)}, c = ${fmtNum(c)}</p><p>${M('b^{2} - 4ac = ' + (b < 0 ? '(' + b + ')' : b) + '^{2} - 4(' + a + ')(' + c + ') = ' + D)}</p><p>${M('x = \\dfrac{' + -b + ' \\pm \\sqrt{' + D + '}}{' + 2 * a + '}')}${s > 1 ? ` and ${M('\\sqrt{' + D + '} = ' + s + '\\sqrt{' + d + '}')}` : ''}</p><p>${M('x = ' + ansTex.replace('\\frac', '\\dfrac'))}</p>`
+  };
+}
+
+/* ---------- 7. systems: parabola and line ---------- */
+function genQSystem() {
+  let x1, x2, b, c, m, n, p;
+  for (;;) {
+    x1 = R.int(-4, 4); x2 = R.int(-3, 6); if (x1 >= x2) continue;
+    b = R.int(-6, 6); c = R.int(-9, 9); p = x => x * x + b * x + c;
+    m = x1 + x2 + b; n = p(x1) - m * x1;
+    if (m === 0 || Math.abs(p(x1)) > 30 || Math.abs(p(x2)) > 30) continue;
+    break;
+  }
+  const pts = [[x1, p(x1)], [x2, p(x2)]];
+  const line = polyTex([new Q(n), new Q(m)]), par = polyTex([new Q(c), new Q(b), new Q(1)]);
+  const diff = polyTex([new Q(c - n), new Q(b - m), new Q(1)]);
+  return {
+    prompt: `Solve the system. Give your answers as points.${MD('\\begin{cases} y = ' + par + ' \\\\ y = ' + line + '\\end{cases}')}`,
+    parts: [{ key: 'pts', label: 'Solutions', hint: 'points, separated by commas', kind: 'points', ans: pts.map(q => `(${q[0]}, ${q[1]})`).join(', '), check: pointsCheck(pts) }],
+    hints: ['Both equations equal y, so set them equal to each other.', `Move everything to one side: ${M(diff + ' = 0')}. Factor.`, 'Each x-value gives one point. Plug it into the line (easier) to get its y-value.'],
+    sol: `<p>${M(par + ' = ' + line)}</p><p>${M(diff + ' = 0')}</p><p>${M(Ftex(Fx(1, [{ f: lin(1, -x1), m: 1 }, { f: lin(1, -x2), m: 1 }])) + ' = 0')}, so ${M('x = ' + x1 + ',\\ ' + x2)}.</p><p>Points: ${M(pt(...pts[0]) + ',\\ ' + pt(...pts[1]))}</p>`
+  };
+}
+
+/* ---------- 8. projectile motion (calculator) ---------- */
+function genQProj() {
+  let v, h0, H, t1;
+  for (;;) {
+    v = R.pick([32, 48, 64, 80, 96]); h0 = R.pick([0, 3, 4, 5, 6, 8, 10]);
+    const mx = h0 + v * v / 64; H = R.int(Math.ceil(h0 + 4), Math.floor(mx - 4));
+    t1 = R.pick([1, 2]);
+    if (H > h0 && t1 < v / 16) break;
+  }
+  const f = t => -16 * t * t + v * t + h0, tm = v / 32, mx = f(tm);
+  const disc = Math.sqrt(v * v - 64 * (H - h0)), ts = [(v - disc) / 32, (v + disc) / 32];
+  const r2 = x => Math.round(x * 100) / 100;
+  const thing = R.pick([['A football is kicked', 'ball'], ['A ball is thrown', 'ball'], ['A model rocket is launched', 'rocket'], ['A water balloon is launched', 'balloon']]);
+  const from = h0 === 0 ? 'from the ground' : `from ${h0} feet above the ground`;
+  const eq = 'h(t) = ' + polyTex([new Q(h0), new Q(v), new Q(-16)]).replace(/x/g, 't');
+  return {
+    prompt: `${thing[0]} upward ${from}. Its height in feet after t seconds is${MD(eq)}Calculator allowed. Round to the nearest hundredth.`,
+    parts: [
+      { key: 'h1', label: `Height after ${t1} second${t1 > 1 ? 's' : ''}`, hint: 'feet', kind: 'num', ans: String(f(t1)), check: numCheckTol(f(t1), 0.011, `Plug in t = ${t1}: h(${t1}). Watch the order of operations: square first, then multiply by −16.`) },
+      { key: 'mx', label: 'Maximum height', hint: 'feet', kind: 'num', ans: String(r2(mx)), check: numCheckTol(mx, 0.011, x => Math.abs(x - tm) < 0.011 ? 'That\'s the time of the max. Plug that time into h(t) to get the height.' : 'Find the time first with t = −b/(2a), then plug it in.') },
+      { key: 'tm', label: 'Time of maximum', hint: 'seconds', kind: 'num', ans: String(r2(tm)), check: numCheckTol(tm, 0.011, `Use t = −b/(2a) with a = −16 and b = ${v}.`) },
+      { key: 'tH', label: `When is it ${H} feet high?`, hint: 'seconds; there are two times', kind: 'list', ans: ts.map(r2).join(', '), check: listCheckTol(ts, 0.011, S => S.length === 1 && ts.some(t => Math.abs(t - S[0]) <= 0.011) ? `The ${thing[1]} is at ${H} feet twice: once going up and once coming down.` : null) }
+    ],
+    hints: [`For the first part, just plug in t = ${t1}.`, `The maximum is at the vertex: ${M('t = -\\frac{b}{2a} = -\\frac{' + v + '}{2(-16)}')}. Plug that time into h(t) for the height.`, `For the last part, set ${M('-16t^{2} + ' + v + 't + ' + h0 + ' = ' + H)}, subtract ${H}, and use the quadratic formula.`],
+    sol: `<p>${M('h(' + t1 + ') = -16(' + t1 + ')^{2} + ' + v + '(' + t1 + ') + ' + h0 + ' = ' + f(t1))} feet.</p><p>${M('t = \\dfrac{-' + v + '}{2(-16)} = ' + r2(tm))} seconds, and ${M('h(' + r2(tm) + ') = ' + r2(mx))} feet.</p><p>${M('-16t^{2} + ' + v + 't' + (h0 - H < 0 ? ' - ' + (H - h0) : ' + ' + (h0 - H)) + ' = 0')}, so ${M('t = \\dfrac{-' + v + ' \\pm \\sqrt{' + (v * v - 64 * (H - h0)) + '}}{-32}')}</p><p>${M('t \\approx ' + ts[0].toFixed(2) + '\\text{ s and } ' + ts[1].toFixed(2) + '\\text{ s}')}</p>`
+  };
+}
+
+/* ---------- 9. area word problem (calculator) ---------- */
+function genQArea() {
+  let w, p, q, Lg;
+  do { w = R.int(3, 12); p = R.pick([2, 3, 4]); q = R.nz(-6, 6); Lg = p * w + q; } while (Lg <= w || Lg > 50);
+  const A = w * Lg, [obj, u] = R.pick([['patio', 'feet'], ['garden', 'feet'], ['rug', 'feet'], ['poster', 'inches'], ['deck', 'feet']]);
+  const times = { 2: 'twice', 3: 'three times', 4: 'four times' }[p];
+  const one = { feet: 'foot', inches: 'inch' }[u];
+  const rel = `${Math.abs(q)} ${Math.abs(q) === 1 ? one : u} ${q > 0 ? 'more' : 'less'} than ${times} its width`;
+  const neg = -A / (p * w); // other root of p w² + q w − A = 0
+  return {
+    prompt: `<p>The length of a rectangular ${obj} is ${rel}. The area of the ${obj} is ${A} square ${u}. Find the dimensions of the ${obj}.</p><p class="small">Draw a picture and label it, write an equation, and solve it. Calculator allowed.</p>`,
+    parts: [
+      { key: 'w', label: 'Width', hint: u, kind: 'num', ans: String(w), check: numCheck(w, x => Math.abs(x - Lg) < 1e-6 ? 'That\'s the length. The width is the other side.' : Math.abs(x - neg) < 1e-6 ? 'A width can\'t be negative. Use the positive solution.' : `Let w = width, so the length is ${p}w ${q > 0 ? '+' : '−'} ${Math.abs(q)}. Then width × length = ${A}.`) },
+      { key: 'l', label: 'Length', hint: u, kind: 'num', ans: String(Lg), check: numCheck(Lg, x => Math.abs(x - w) < 1e-6 ? 'That\'s the width. The length is the longer side.' : `Plug your width into length = ${p}w ${q > 0 ? '+' : '−'} ${Math.abs(q)}.`) }
+    ],
+    hints: [`Let w = the width. Then the length is ${M(p + 'w ' + (q > 0 ? '+ ' : '- ') + Math.abs(q))}.`, `Area = width × length: ${M('w(' + p + 'w ' + (q > 0 ? '+ ' : '- ') + Math.abs(q) + ') = ' + A)}. Distribute and set it equal to 0.`, `Solve ${M(p + 'w^{2} ' + (q > 0 ? '+ ' : '- ') + (Math.abs(q) === 1 ? '' : Math.abs(q)) + 'w - ' + A + ' = 0')} by factoring or the quadratic formula. Throw out the negative answer.`],
+    sol: `<p>${M('w(' + p + 'w ' + (q > 0 ? '+ ' : '- ') + Math.abs(q) + ') = ' + A)}</p><p>${M(p + 'w^{2} ' + (q > 0 ? '+ ' : '- ') + (Math.abs(q) === 1 ? '' : Math.abs(q)) + 'w - ' + A + ' = 0')}</p><p>${M('w = ' + w)} or ${M('w = ' + new QD(neg).tex())}. A width can't be negative, so the width is ${w} ${u}.</p><p>Length: ${M(p + '(' + w + ')' + (q > 0 ? ' + ' : ' - ') + Math.abs(q) + ' = ' + Lg)} ${u}. Check: ${w} × ${Lg} = ${A} ✓</p>`
+  };
+}
+
+const QUAD_TYPES = [
+  { id: 'q-feat', name: 'Features of a parabola', sub: 'opens, vertex, max/min, x-intercepts', ref: 'test #1 and #8', gen: genQFeatures },
+  { id: 'q-graph', name: 'Graph a parabola', sub: 'vertex, x-intercepts, pick the graph', ref: 'test #10', gen: genQGraph },
+  { id: 'q-write', name: 'Write the equation', sub: 'from a vertex and a point', ref: 'test #9', gen: genQWrite },
+  { id: 'q-factor', name: 'Factor completely', sub: 'GCF, ac method, difference of squares', ref: 'test #2', gen: genQFactor },
+  { id: 'q-solve', name: 'Solve by factoring', sub: 'get it equal to 0 first', ref: 'test #3–4', gen: genQSolve },
+  { id: 'q-formula', name: 'Quadratic formula', sub: 'exact answers with square roots', ref: 'test #5–6', gen: genQFormula },
+  { id: 'q-ineq', name: 'Quadratic inequalities', sub: 'interval notation', ref: 'test #7', gen: () => genIneq(['quad']) },
+  { id: 'q-system', name: 'Parabola and line systems', sub: 'answers as points', ref: 'test #11', gen: genQSystem },
+  { id: 'q-proj', name: 'Projectile problems', sub: 'calculator allowed', ref: 'test #13', gen: genQProj },
+  { id: 'q-area', name: 'Area word problems', sub: 'calculator allowed', ref: 'test #12', gen: genQArea }
+];
+const ALL_TYPES = [...POLY_TYPES, ...QUAD_TYPES];
+function makeProblem(typeId, seed) { RNG = mulberry32(seed); const T = ALL_TYPES.find(t => t.id === typeId); const p = T.gen(); RNG = Math.random; return p; }
+if (typeof module !== 'undefined') module.exports = { POLY_TYPES, QUAD_TYPES, ALL_TYPES, makeProblem, parseExpr, evalN };
 
 </script>
 <script>
@@ -874,25 +1230,33 @@ const UNITS = [
   { id: 'u1', tab: 'Unit 1', name: 'Systems', planned: ['Solving equations, including fractions', 'Writing equations of lines', 'Slope and intercepts from any form', 'Systems by substitution and elimination', 'Systems word problems', 'Solving inequalities', 'Circles: center and radius', 'Is the point a solution? (inequalities and systems)'] },
   { id: 'u2', tab: 'Unit 2', name: 'Functions', planned: ['Evaluating from equations, tables and graphs', 'Operations on functions', 'Composition', 'Function or not', 'Domain and range from a graph', 'Piecewise functions'] },
   { id: 'u25', tab: 'Unit 2.5', name: 'Transformations', planned: ['Describe the transformation', 'Write the equation from a description', 'Where does a point move?'] },
-  { id: 'u3', tab: 'Unit 3', name: 'Quadratics', planned: ['Multiplying binomials', 'Solving with square roots', 'Factoring, all types', 'Converting between forms', 'Vertex using −b/2a', 'Completing the square', 'Quadratic formula', 'Projectile problems', 'Quadratic inequalities'] },
+  { id: 'u3', tab: 'Unit 3', name: 'Quadratics', types: QUAD_TYPES },
   { id: 'u4', tab: 'Unit 4', name: 'Polynomials', types: POLY_TYPES }
 ];
-const PH = { num: 'e.g. 3 or -2/3', list: 'e.g. -2, 1, 4', expr: 'e.g. -2x^5', interval: 'e.g. (-inf, 2] U [5, inf)' };
+const PH = { num: 'e.g. 3 or -2/3', list: 'e.g. -2, 1, 4', expr: 'e.g. -2x^5', interval: 'e.g. (-inf, 2] U [5, inf)', point: 'e.g. (2, -3)', points: 'e.g. (1, -3), (5, 5)', exact: 'e.g. 4 + sqrt(13), 4 - sqrt(13)' };
 let S = { unit: 'u4', mix: true, type: 'match', seed: 0, vals: {}, hints: 0, tries: 0, sol: false, done: false, missed: false, tally: {} };
 let prob = null;
-/* Quiz A key: 32 points. Graphing items 1-5 (intercepts + shape) 16, solve by factoring 6, write the equation 3,
-   inequality 3, factor completely 2, degree/sign/ends 2 (shared by the three end-behavior types). */
-const TOTAL = 32;
-const PTS = { match: 16, solve: 6, write: 3, ineq: 3, factor: 2, 'std-end': 2 / 3, 'fac-end': 2 / 3, 'graph-end': 2 / 3 };
-const GROUPS = [
-  { name: 'Biggest part of the quiz', ids: ['match', 'solve'] },
-  { name: 'Also on the quiz', ids: ['write', 'ineq', 'factor'] },
-  { name: 'Building blocks', note: 'Only 6% of the quiz on their own, but you use end behavior in every graph.', ids: ['std-end', 'fac-end', 'graph-end'], shared: true }
-];
-const pct = id => Math.round(PTS[id] / TOTAL * 100);
+/* Unit 4 weights: Quiz A key (32 points). Graphing items 1-5 (intercepts + shape) 16, solve by factoring 6,
+   write the equation 3, inequality 3, factor completely 2, degree/sign/ends 2 (shared by the three end-behavior types).
+   Unit 3 weights: estimated from Test Form B (no point values on it), by parts and time per item. */
+const CFG = {
+  u4: { word: 'quiz', pts: { match: 16, solve: 6, write: 3, ineq: 3, factor: 2, 'std-end': 2 / 3, 'fac-end': 2 / 3, 'graph-end': 2 / 3 },
+    groups: [
+      { name: 'Biggest part of the quiz', ids: ['match', 'solve'] },
+      { name: 'Also on the quiz', ids: ['write', 'ineq', 'factor'] },
+      { name: 'Building blocks', note: 'Only 6% of the quiz on their own, but you use end behavior in every graph.', ids: ['std-end', 'fac-end', 'graph-end'], shared: true }] },
+  u3: { word: 'test', src: 'Percentages are estimates from the unit test.', pts: { 'q-graph': 8, 'q-feat': 7, 'q-factor': 6, 'q-solve': 6, 'q-formula': 6, 'q-write': 6, 'q-proj': 6, 'q-system': 4, 'q-area': 4, 'q-ineq': 3 },
+    groups: [
+      { name: 'Parabolas', ids: ['q-graph', 'q-feat', 'q-write'] },
+      { name: 'Factoring and solving', ids: ['q-factor', 'q-solve', 'q-formula', 'q-ineq'] },
+      { name: 'Systems and word problems', ids: ['q-system', 'q-proj', 'q-area'] }] }
+};
+const cfg = () => CFG[S.unit];
+const total = () => Object.values(cfg().pts).reduce((s, v) => s + v, 0);
+const pct = id => Math.round(cfg().pts[id] / total() * 100);
 function weightedType() {
-  const ids = Object.keys(PTS); let r = Math.random() * TOTAL;
-  for (const id of ids) { r -= PTS[id]; if (r < 0) return id; }
+  const P = cfg().pts, ids = Object.keys(P); let r = Math.random() * total();
+  for (const id of ids) { r -= P[id]; if (r < 0) return id; }
   return ids[0];
 }
 const $ = s => document.querySelector(s);
@@ -906,7 +1270,7 @@ function typeset(root) {
   });
 }
 function unit() { return UNITS.find(u => u.id === S.unit); }
-function typeDef() { return POLY_TYPES.find(t => t.id === S.type); }
+function typeDef() { return ALL_TYPES.find(t => t.id === S.type); }
 
 function renderTabs() {
   $('#tabs').innerHTML = UNITS.map(u => `<button role="tab" id="tab-${u.id}" data-u="${u.id}" aria-selected="${u.id === S.unit}">${u.tab}<b>${u.name}</b></button>`).join('');
@@ -915,22 +1279,24 @@ function render() {
   renderTabs();
   const u = unit();
   if (!u.types) {
-    main.innerHTML = `<section class="soon"><span class="tag">Coming soon</span><h2>${u.tab}: ${u.name}</h2><p>Problem types planned for this unit:</p><ul>${u.planned.map(p => `<li>${p}</li>`).join('')}</ul><p>For now, try <button class="btn" data-u="u4">Unit 4: Polynomials</button></p></section>`;
+    main.innerHTML = `<section class="soon"><span class="tag">Coming soon</span><h2>${u.tab}: ${u.name}</h2><p>Problem types planned for this unit:</p><ul>${u.planned.map(p => `<li>${p}</li>`).join('')}</ul><p>For now, try <button class="btn" data-u="u3">Unit 3: Quadratics</button> <button class="btn" data-u="u4">Unit 4: Polynomials</button></p></section>`;
     return;
   }
   main.innerHTML = `<div class="layout"><nav class="types" id="types" aria-label="Problem types"></nav><article class="card" id="card"></article></div>`;
   renderTypes();
-  if (!prob) newProblem(); else renderCard();
+  if (!prob || !u.types.some(t => t.id === S.type)) newProblem(); else renderCard();
 }
 function renderTypes() {
+  const C = cfg(), types = unit().types, mx = Math.max(...Object.values(C.pts));
   const row = t => {
-    const c = S.tally[t.id], g = GROUPS.find(g => g.ids.includes(t.id));
-    const bar = g.shared ? '' : `<span class="w"><span class="bar"><i style="width:${PTS[t.id] / 16 * 100}%"></i></span><span class="pc">${pct(t.id)}% of quiz</span></span>`;
+    const c = S.tally[t.id], g = C.groups.find(g => g.ids.includes(t.id));
+    const bar = g.shared ? '' : `<span class="w"><span class="bar"><i style="width:${C.pts[t.id] / mx * 100}%"></i></span><span class="pc">${pct(t.id)}% of ${C.word}</span></span>`;
     return `<button class="ty" data-t="${t.id}" aria-current="${!S.mix && t.id === S.type}"><span class="n">${t.name}</span><span class="s">${t.sub}</span>${bar}${c ? `<span class="c">✓ ${c.n}</span>` : ''}</button>`;
   };
-  const tot = Object.values(S.tally).reduce((s, c) => s + c.n, 0);
-  $('#types').innerHTML = `<button class="ty mix" data-mix="1" aria-current="${S.mix}"><span class="n">Mixed quiz practice</span><span class="s">Problems come up as often as they count on the quiz</span>${tot ? `<span class="c">✓ ${tot}</span>` : ''}</button>` +
-    GROUPS.map(g => `<div class="grp"><h3>${g.name}</h3>${g.note ? `<p class="gn">${g.note}</p>` : ''}${g.ids.map(id => row(POLY_TYPES.find(t => t.id === id))).join('')}</div>`).join('');
+  const tot = types.reduce((s, t) => s + (S.tally[t.id] ? S.tally[t.id].n : 0), 0);
+  $('#types').innerHTML = `<button class="ty mix" data-mix="1" aria-current="${S.mix}"><span class="n">Mixed ${C.word} practice</span><span class="s">Problems come up as often as they count on the ${C.word}</span>${tot ? `<span class="c">✓ ${tot}</span>` : ''}</button>` +
+    C.groups.map(g => `<div class="grp"><h3>${g.name}</h3>${g.note ? `<p class="gn">${g.note}</p>` : ''}${g.ids.map(id => row(types.find(t => t.id === id))).join('')}</div>`).join('') +
+    (C.src ? `<p class="gn src">${C.src}</p>` : '');
 }
 function newProblem() {
   if (S.mix) S.type = weightedType();
@@ -948,6 +1314,7 @@ function partHTML(p) {
   else {
     ctl = `<input id="in-${p.key}" data-k="${p.key}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${p.ph || PH[p.kind]}" value="${(v || '').replace(/"/g, '&quot;')}">`;
     if (p.kind === 'expr') ctl += `<div class="pv" id="pv-${p.key}" aria-live="polite"></div>`;
+    if (p.kind === 'exact') ctl += `<div class="pv" id="pv-${p.key}" aria-live="polite"></div><div class="keys">${[['√', '√('], ['±', '±'], ['(', '('], [')', ')']].map(([l, i]) => `<button data-ins="${i}" data-k="${p.key}" aria-label="insert ${l}">${l}</button>`).join('')}</div>`;
     if (p.kind === 'interval') ctl += `<div class="keys">${[['∞', '∞'], ['−∞', '-∞'], ['∪', ' ∪ '], ['[', '['], [']', ']'], ['(', '('], [')', ')']].map(([l, i]) => `<button data-ins="${i}" data-k="${p.key}" aria-label="insert ${l}">${l}</button>`).join('')}</div>`;
   }
   return `<div class="part"><div class="lab">${p.label}${p.hint ? `<small>${p.hint}</small>` : ''}</div><div class="ctl">${ctl}<div class="fb" id="fb-${p.key}"></div></div></div>`;
@@ -955,7 +1322,7 @@ function partHTML(p) {
 function renderCard() {
   const t = typeDef(), card = $('#card'); if (!card) return;
   const nh = prob.hints.length;
-  card.innerHTML = `<div class="head"><div>${S.mix ? '<p class="kick">Mixed quiz practice</p>' : ''}<h2>${t.name}</h2><p>${t.sub} · like ${t.ref} · <span class="pill${PTS[t.id] >= 6 ? ' big' : ''}">${GROUPS.find(g => g.ids.includes(t.id)).shared ? 'building block' : pct(t.id) + '% of the quiz'}</span></p></div><button class="btn" id="new">New problem</button></div>
+  card.innerHTML = `<div class="head"><div>${S.mix ? `<p class="kick">Mixed ${cfg().word} practice</p>` : ''}<h2>${t.name}</h2><p>${t.sub} · like ${t.ref} · <span class="pill${pct(t.id) >= 13 ? ' big' : ''}">${cfg().groups.find(g => g.ids.includes(t.id)).shared ? 'building block' : pct(t.id) + '% of the ' + cfg().word}</span></p></div><button class="btn" id="new">New problem</button></div>
   <div class="prompt">${prob.prompt}</div>
   ${prob.graph ? `<div class="gwrap">${prob.graph}</div>` : ''}
   <div class="parts">${prob.parts.map(partHTML).join('')}</div>
@@ -967,8 +1334,11 @@ function renderCard() {
   <tr><td>x²</td><td><code>x^2</code></td></tr><tr><td>⅓</td><td><code>1/3</code></td></tr>
   <tr><td>Factored form</td><td><code>-1/3(x+2)^2(x-1)</code></td></tr>
   <tr><td>Several answers</td><td><code>-2, 0, 5</code></td></tr>
+  <tr><td>Square roots</td><td><code>sqrt(13)</code> or the √ button, like <code>(3 + 2sqrt(5))/4</code></td></tr>
+  <tr><td>±</td><td><code>+-</code> or the ± button</td></tr>
+  <tr><td>Points</td><td><code>(2, -3), (5, 4)</code></td></tr>
   <tr><td>∞ and ∪</td><td><code>inf</code> and <code>U</code>, like <code>(-inf, 2] U [5, inf)</code></td></tr></table></details>`;
-  prob.parts.filter(p => p.kind === 'expr').forEach(p => preview(p.key));
+  prob.parts.filter(p => p.kind === 'expr' || p.kind === 'exact').forEach(p => preview(p.key));
   if (S.done) showResult(true);
   typeset(card);
 }
@@ -977,6 +1347,14 @@ function preview(k) {
   const el = $('#pv-' + k); if (!el) return;
   const v = S.vals[k] || '';
   if (!v.trim()) { el.textContent = ''; return; }
+  const part = prob.parts.find(p => p.key === k);
+  if (part && part.kind === 'exact') {
+    try {
+      const tex = clean(v).split(/,|;|\bor\b/).map(t => t.trim().replace(/^x\s*=\s*/, '')).filter(Boolean).map(t => { const pm = /\+\/-|\+-|±/.test(t); const s = nodeTex(parseExpr(t.replace(/\+\/-|\+-|±/, '+'))); return pm ? s.replace('+', '\\pm ') : s; }).join(',\\ ');
+      el.innerHTML = 'You typed: ' + M(tex); typeset(el);
+    } catch (e) { el.textContent = ''; }
+    return;
+  }
   try { const n = parseExpr(v); el.innerHTML = 'You typed: ' + M(nodeTex(n)); typeset(el); }
   catch (e) { el.textContent = ''; }
 }
@@ -985,7 +1363,7 @@ function setFb(k, r) {
   if (!el) return;
   if (!r) { el.className = 'fb'; el.innerHTML = ''; if (inp) inp.className = ''; return; }
   el.className = 'fb ' + (r.ok ? 'ok' : 'bad');
-  el.innerHTML = r.ok ? '✓ Correct' : r.msg;
+  el.innerHTML = r.ok ? '✓ Correct' + (r.msg ? '. ' + r.msg : '') : r.msg;
   if (inp) inp.className = r.ok ? 'ok' : 'bad';
   typeset(el);
 }
@@ -1014,7 +1392,7 @@ function check() {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.u) { S.unit = b.dataset.u; render(); return; }
+  if (b.dataset.u) { if (b.dataset.u !== S.unit) { S.unit = b.dataset.u; S.mix = true; prob = null; } render(); return; }
   if (b.dataset.mix) { if (!S.mix) { S.mix = true; renderTypes(); newProblem(); } $('#card').scrollIntoView({ block: 'nearest' }); return; }
   if (b.dataset.t) { if (S.mix || b.dataset.t !== S.type) { S.mix = false; S.type = b.dataset.t; renderTypes(); newProblem(); } $('#card').scrollIntoView({ block: 'nearest' }); return; }
   if (b.dataset.ins) { const inp = $('#in-' + b.dataset.k); const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s; inp.value = inp.value.slice(0, s) + b.dataset.ins + inp.value.slice(en); inp.focus(); const c = s + b.dataset.ins.length; inp.setSelectionRange(c, c); inp.dispatchEvent(new Event('input', { bubbles: true })); return; }
@@ -1043,7 +1421,7 @@ addEventListener('load', () => typeset(document.body));
 
 window.claude?.hot?.snapshot?.(() => S);
 function start(d) {
-  if (d && d.seed && d.type && POLY_TYPES.some(t => t.id === d.type)) { S = Object.assign(S, d); prob = makeProblem(S.type, S.seed); }
+  if (d && d.seed && d.type && ALL_TYPES.some(t => t.id === d.type)) { S = Object.assign(S, d); prob = makeProblem(S.type, S.seed); }
   render();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
