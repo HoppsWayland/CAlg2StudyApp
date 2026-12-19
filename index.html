@@ -1095,10 +1095,10 @@ function fonItems() {
     () => ({ runs: [P(t => Math.abs(t) - 3, t => t, -6, 6, true, true)] }),
     () => ({ runs: [P(() => 3, t => t, -6, 6, true, true)] })
   ];
-  const eqYes = ['y = -\\sqrt{25 - x^{2}}', 'y = x^{2} - 4', 'y = |x + 1|', 'y = 3', 'y = \\sqrt{x + 2}', 'y = x^{3}'];
-  const eqNo = ['x^{2} + y^{2} = 49', 'x = y^{2}', 'x = |y|', 'x = 3', 'y^{2} = x + 4'];
+  const eqYes = ['y = -\\sqrt{25 - x^{2}}', 'y = \\sqrt{16 - x^{2}}', 'y = x^{2} - 4', 'y = |x + 1|', 'y = 3', 'y = \\sqrt{x + 2}', 'y = x^{3}'];
+  const eqNo = ['x^{2} + y^{2} = 49', 'x^{2} + y^{2} = 16', '(x - 1)^{2} + (y + 2)^{2} = 9', '(x + 3)^{2} + y^{2} = 25', 'x = 3', 'x = -2'];
   const graphItem = () => { const yes = R.r() < 0.5; return { html: plotSVG({ ...R.pick(yes ? graphsYes : graphsNo)(), small: true }), yes, why: yes ? 'Every vertical line hits it at most once, so it\'s a function.' : 'Some vertical line crosses it more than once, so it\'s not a function.' }; };
-  const eqItem = () => { const yes = R.r() < 0.5, e = R.pick(yes ? eqYes : eqNo); return { html: MD(e), yes, why: yes ? 'Each x gives only one y. (A square root with no ± gives one value.)' : 'Some x gives two different y-values (think ±), so it\'s not a function.' }; };
+  const eqItem = () => { const yes = R.r() < 0.5, e = R.pick(yes ? eqYes : eqNo); return { html: MD(e), yes, why: yes ? 'Each x gives only one y. (A square root with no ± gives one value.)' : (/^x = /.test(e) ? 'A vertical line: one x-value with every y-value, so it\'s not a function.' : 'It\'s a circle. Most x-values give two y-values (one on top, one on the bottom), so it\'s not a function.') }; };
   return R.shuffle([pairsItem(), graphItem(), R.r() < 0.5 ? eqItem() : graphItem()]);
 }
 function genFON() {
@@ -1588,10 +1588,9 @@ function genQFactor() {
 }
 function genQSolve() {
   if (R.r() < 0.5) {
-    let r, t; do { r = R.nz(-9, 9); t = R.nz(-9, 9); } while (r === t || Math.abs(r * t) > 60);
+    let r, t; do { r = R.nz(-9, 9); t = R.nz(-9, 9); } while (r === t || r === -t || Math.abs(r * t) > 60);
     const sum = r + t, prod = r * t, form = R.int(0, 1);
     const eq = form === 0 ? 'x^{2} = ' + polyTex([new Q(-prod), new Q(sum)]) : polyTex([new Q(0), new Q(-sum), new Q(1)]) + ' = ' + -prod;
-    if (sum === 0 && form === 1) return genQSolve();
     const F = Fx(1, [{ f: lin(1, -r), m: 1 }, { f: lin(1, -t), m: 1 }]);
     return {
       prompt: `Solve by factoring.${MD(eq)}`,
